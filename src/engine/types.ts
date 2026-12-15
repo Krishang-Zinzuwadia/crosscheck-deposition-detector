@@ -297,6 +297,37 @@ export interface ConfidenceBreakdownResult {
 // 4. FINAL REPORT, CASES & API CONTRACTS
 // ============================================================================
 
+export type ReconciliationBasis =
+  | 'IMPRECISE_APPROXIMATION'
+  | 'NON_EXCLUSIVE_COMPATIBLE'
+  | 'QUESTION_SCOPE_SHIFT'
+  | 'MEMORY_FADE_ONLY'
+  | 'GENUINELY_IRRECONCILABLE';
+
+export const DefenseRebuttalSchema = z
+  .object({
+    candidateId: z.string().min(1),
+    reconcilable: z.boolean(),
+    reconciliationBasis: z.enum([
+      'IMPRECISE_APPROXIMATION',
+      'NON_EXCLUSIVE_COMPATIBLE',
+      'QUESTION_SCOPE_SHIFT',
+      'MEMORY_FADE_ONLY',
+      'GENUINELY_IRRECONCILABLE',
+    ]),
+    defenseArgument: z.string().min(1),
+    counterImpeachmentTip: z.string().min(1),
+  })
+  .strict();
+export type DefenseRebuttal = z.infer<typeof DefenseRebuttalSchema>;
+
+export const DefenseReconcilerResponseSchema = z
+  .object({
+    rebuttals: z.array(DefenseRebuttalSchema),
+  })
+  .strict();
+export type DefenseReconcilerResponse = z.infer<typeof DefenseReconcilerResponseSchema>;
+
 export interface AnalyzedFinding {
   id: string;
   topic: string;
@@ -319,13 +350,22 @@ export interface AnalyzedFinding {
   inferenceChain: InferenceChain;
   legalSignificance: string;
   impeachmentScript: ImpeachmentScript;
+  defenseRebuttal: DefenseRebuttal;
 }
 
-export type ExecutionMode = 'live_claude' | 'deterministic_replay' | 'local_heuristic';
+export type ExecutionMode =
+  | 'live_openai'
+  | 'live_claude'
+  | 'deterministic_replay'
+  | 'local_heuristic';
+
+export type LlmProviderPreference = 'auto' | 'openai' | 'anthropic';
 
 export interface PipelineAuditSummary {
   executionMode: ExecutionMode;
+  providerUsed: 'openai' | 'anthropic' | 'replay' | 'local';
   modelUsed: string | null;
+  defenseReconcilerUsed: boolean;
   durationMs: number;
   totalCandidatesExtracted: number;
   activeCount: number;
@@ -365,6 +405,8 @@ export const AnalyzeRequestSchema = z.object({
   transcript1: z.string().min(20, 'Transcript 1 must be at least 20 characters').max(250_000),
   transcript2: z.string().min(20, 'Transcript 2 must be at least 20 characters').max(250_000),
   mode: z.enum(['auto', 'live', 'replay', 'local']).optional().default('auto'),
+  provider: z.enum(['auto', 'openai', 'anthropic']).optional().default('auto'),
+  enableDefenseReconciler: z.boolean().optional().default(true),
   caseId: z.string().optional(),
   model: z.string().optional(),
 });
@@ -372,7 +414,12 @@ export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 
 export interface HealthResponse {
   status: 'ok';
+  hasOpenAiKey: boolean;
+  hasAnthropicKey: boolean;
   hasServerApiKey: boolean;
+  activeDefaultProvider: 'openai' | 'anthropic' | 'replay';
+  defaultOpenAiModel: string;
+  defaultAnthropicModel: string;
   defaultModel: string;
   engineVersion: string;
 }

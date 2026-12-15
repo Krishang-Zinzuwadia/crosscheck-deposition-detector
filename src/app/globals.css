@@ -4,13 +4,268 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian-canvas: #07090d;
+  --color-obsidian-surface: #0c0f16;
+  --color-obsidian-elevated: #111622;
+  --color-obsidian-raised: #161c2b;
+  --color-obsidian-border: #222a3c;
+
+  --color-ivory: #ede9df;
+  --color-ivory-muted: #9ba4b5;
+  --color-ivory-subtle: #667085;
+
+  --color-champagne: #d6b26e;
+  --color-champagne-hover: #e5c585;
+
+  --color-crimson-ink: #f87171;
+  --color-crimson-edge: #ef4444;
+  --color-amber-ink: #fbbf24;
+  --color-amber-edge: #f59e0b;
+  --color-slate-ink: #94a3b8;
+  --color-emerald-ink: #34d399;
 }
 
 :root {
   color-scheme: dark;
+  --bg-canvas: #07090d;
+  --bg-surface-1: #0c0f16;
+  --bg-surface-2: #111622;
+  --bg-surface-3: #161c2b;
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-strong: #222a3c;
+  --text-primary: #ede9df;
+  --text-secondary: #9ba4b5;
+  --text-muted: #667085;
+  --accent-champagne: #d6b26e;
+  --accent-champagne-hover: #e5c585;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #07090d;
-  color: #ede9df;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(
+      ellipse 80% 50% at 50% -20%,
+      rgba(214, 178, 110, 0.08),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 55% 38% at 88% 0%,
+      rgba(52, 74, 120, 0.06),
+      transparent 68%
+    );
+  background-attachment: fixed;
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* ============================================================================
+ * OBSIDIAN LAYERED SURFACES & SPECULAR HIGHLIGHTS
+ * ========================================================================== */
+
+.obsidian-card {
+  background: linear-gradient(180deg, rgba(17, 22, 34, 0.92) 0%, rgba(12, 15, 22, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 12px 32px -18px rgba(0, 0, 0, 0.85);
+}
+
+.obsidian-card-elevated {
+  background: linear-gradient(180deg, rgba(22, 28, 43, 0.94) 0%, rgba(14, 18, 28, 0.98) 100%);
+  border: 1px solid #222a3c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 44px -18px rgba(0, 0, 0, 0.9);
+}
+
+.obsidian-glass {
+  background-color: rgba(7, 9, 13, 0.85);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* ============================================================================
+ * CUSTOM SLIM DARK SCROLLBARS
+ * ========================================================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #252e42 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.18);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(214, 178, 110, 0.42);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.obsidian-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.obsidian-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 164, 181, 0.2);
+  border-radius: 9999px;
+}
+
+.obsidian-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(214, 178, 110, 0.5);
+}
+
+/* ============================================================================
+ * CITATION JUMP PULSE & PIPELINE SHIMMER ANIMATIONS
+ * ========================================================================== */
+
+@keyframes citation-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--citation-pulse-glow, rgba(214, 178, 110, 0.65));
+  }
+  45% {
+    box-shadow: 0 0 0 6px var(--citation-pulse-fade, rgba(214, 178, 110, 0));
+  }
+  100% {
+    box-shadow: 0 0 0 0 var(--citation-pulse-fade, rgba(214, 178, 110, 0));
+  }
+}
+
+.citation-pulse {
+  --citation-pulse-glow: rgba(214, 178, 110, 0.55);
+  --citation-pulse-fade: rgba(214, 178, 110, 0);
+  animation: citation-pulse 1.35s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.citation-pulse-direct {
+  --citation-pulse-glow: rgba(239, 68, 68, 0.62);
+  --citation-pulse-fade: rgba(239, 68, 68, 0);
+  animation: citation-pulse 1.35s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.citation-pulse-inferential {
+  --citation-pulse-glow: rgba(245, 158, 11, 0.58);
+  --citation-pulse-fade: rgba(245, 158, 11, 0);
+  animation: citation-pulse 1.35s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.citation-pulse-slate {
+  --citation-pulse-glow: rgba(148, 163, 184, 0.5);
+  --citation-pulse-fade: rgba(148, 163, 184, 0);
+  animation: citation-pulse 1.35s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+@keyframes pipeline-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.pipeline-shimmer {
+  animation: pipeline-shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* ============================================================================
+ * PRINT STYLESHEET FOR COURTROOM IMPEACHMENT BRIEF EXPORT
+ * ========================================================================== */
+
+@page {
+  size: letter portrait;
+  margin: 0.7in 0.75in;
+}
+
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  header,
+  nav,
+  [data-no-print="true"] {
+    display: none !important;
+  }
+
+  .print-brief-root,
+  [data-print-brief="true"] {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .print-brief-root *,
+  [data-print-brief="true"] * {
+    color: #111827 !important;
+    background: transparent !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .print-brief-root .print-badge-direct,
+  [data-print-brief="true"] .print-badge-direct {
+    border: 1px solid #991b1b !important;
+    color: #991b1b !important;
+    background: #fef2f2 !important;
+  }
+
+  .print-brief-root .print-badge-inferential,
+  [data-print-brief="true"] .print-badge-inferential {
+    border: 1px solid #92400e !important;
+    color: #92400e !important;
+    background: #fffbeb !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
 }

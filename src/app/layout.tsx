@@ -13,7 +13,7 @@ const newsreader = Newsreader({
   subsets: ['latin'],
   variable: '--font-newsreader',
   style: ['normal', 'italic'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   display: 'swap',
 });
 
@@ -25,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CrossCheck | Deposition Contradiction Workbench',
+  title: 'CrossCheck: Deposition Contradiction Workbench',
   description:
-    'Adversarial neuro-symbolic deposition contradiction workbench with 100% deterministic, explainable confidence scoring.',
+    'Deterministic deposition contradiction review separating direct contradictions, inferential conflicts, and suppressed false positives with auditable confidence scores.',
 };
 
 export default function RootLayout({
@@ -38,18 +38,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-type="software"
+      data-radius="sharp"
       className={`dark ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#07090D] text-[#EDE9DF] font-sans antialiased selection:bg-[#D6B26E]/25 selection:text-[#F8E7C1]">
+      <body className="min-h-screen bg-[#0C0A08] text-[#F2EFE9] font-sans antialiased selection:bg-[#C9A45A]/25 selection:text-[#FAF5EA]">
         {children}
         <Toaster
           theme="dark"
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#121620',
-              border: '1px solid #262D3D',
-              color: '#EDE9DF',
+              background: '#171411',
+              border: '1px solid #2A2520',
+              color: '#F2EFE9',
+              fontSize: '13px',
             },
           }}
         />

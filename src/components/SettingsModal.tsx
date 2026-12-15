@@ -126,18 +126,18 @@ export function SettingsModal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[95vw] max-w-[780px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0D1119] text-[#EDE9DF] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[95vw] max-w-[780px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#12100E] text-[#F2EFE9] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
           {/* Champagne top specular accent */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D6B26E]/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A45A]/50 to-transparent"
           />
 
           {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#D6B26E]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#C9A45A]">
                   <GearSix size={13} weight="duotone" />
                   <span>Engine &amp; Provider Configuration</span>
                 </span>
@@ -147,7 +147,7 @@ export function SettingsModal({
                   </span>
                 )}
               </div>
-              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#EDE9DF]">
+              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#F2EFE9]">
                 Provider Settings &amp; Pipeline Controls
               </Dialog.Title>
               <Dialog.Description className="mt-0.5 text-[12.5px] text-[#9BA4B5]">
@@ -160,7 +160,7 @@ export function SettingsModal({
               <button
                 type="button"
                 aria-label="Close provider settings"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#EDE9DF]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#F2EFE9]"
               >
                 <X size={15} weight="bold" />
               </button>
@@ -178,7 +178,7 @@ export function SettingsModal({
                 {health && (
                   <span className="font-mono text-[10.5px] text-[#7D879B]">
                     Server Default:{' '}
-                    <span className="text-[#E5C585]">{health.activeDefaultProvider}</span>
+                    <span className="text-[#D8B56D]">{health.activeDefaultProvider}</span>
                   </span>
                 )}
               </div>
@@ -187,10 +187,10 @@ export function SettingsModal({
                 {/* OpenAI Primary Status */}
                 <div className="rounded-xl border border-white/[0.08] bg-[#0A0E16] p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-[#EDE9DF]">
+                    <span className="font-mono text-[11px] font-semibold text-[#F2EFE9]">
                       OPENAI_API_KEY
                     </span>
-                    <span className="rounded border border-[#D6B26E]/30 bg-[#D6B26E]/10 px-1.5 py-0.5 font-mono text-[9.5px] uppercase text-[#E5C585]">
+                    <span className="rounded border border-[#C9A45A]/30 bg-[#C9A45A]/10 px-1.5 py-0.5 font-mono text-[9.5px] uppercase text-[#D8B56D]">
                       Primary
                     </span>
                   </div>
@@ -202,8 +202,8 @@ export function SettingsModal({
                       </>
                     ) : hasSessionOpenAi ? (
                       <>
-                        <Key size={15} weight="duotone" className="text-[#D6B26E]" />
-                        <span className="font-medium text-[#E5C585]">Using Session Key</span>
+                        <Key size={15} weight="duotone" className="text-[#C9A45A]" />
+                        <span className="font-medium text-[#D8B56D]">Using Session Key</span>
                       </>
                     ) : (
                       <>
@@ -220,7 +220,7 @@ export function SettingsModal({
                 {/* Anthropic Fallback Status */}
                 <div className="rounded-xl border border-white/[0.08] bg-[#0A0E16] p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-[#EDE9DF]">
+                    <span className="font-mono text-[11px] font-semibold text-[#F2EFE9]">
                       ANTHROPIC_API_KEY
                     </span>
                     <span className="rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9.5px] uppercase text-[#9BA4B5]">
@@ -235,8 +235,8 @@ export function SettingsModal({
                       </>
                     ) : hasSessionAnthropic ? (
                       <>
-                        <Key size={15} weight="duotone" className="text-[#D6B26E]" />
-                        <span className="font-medium text-[#E5C585]">Using Session Key</span>
+                        <Key size={15} weight="duotone" className="text-[#C9A45A]" />
+                        <span className="font-medium text-[#D8B56D]">Using Session Key</span>
                       </>
                     ) : (
                       <>
@@ -268,7 +268,7 @@ export function SettingsModal({
                       className={cn(
                         'flex items-start justify-between gap-3 rounded-xl border p-3 text-left transition-all',
                         selected
-                          ? 'border-[#D6B26E]/55 bg-[#D6B26E]/[0.10] shadow-[inset_0_1px_0_rgba(214,178,110,0.2)]'
+                          ? 'border-[#C9A45A]/55 bg-[#C9A45A]/[0.10] shadow-[inset_0_1px_0_rgba(214,178,110,0.2)]'
                           : 'border-white/[0.08] bg-[#0A0E16] hover:border-white/[0.16] hover:bg-[#101522]',
                       )}
                     >
@@ -276,7 +276,7 @@ export function SettingsModal({
                         <p
                           className={cn(
                             'text-[13px] font-semibold',
-                            selected ? 'text-[#F3D79B]' : 'text-[#EDE9DF]',
+                            selected ? 'text-[#F3D79B]' : 'text-[#F2EFE9]',
                           )}
                         >
                           {option.title}
@@ -289,7 +289,7 @@ export function SettingsModal({
                         className={cn(
                           'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
                           selected
-                            ? 'border-[#D6B26E] bg-[#D6B26E] text-[#090B0F]'
+                            ? 'border-[#C9A45A] bg-[#C9A45A] text-[#0C0A08]'
                             : 'border-white/[0.2] bg-transparent',
                         )}
                       >
@@ -317,14 +317,14 @@ export function SettingsModal({
                       className={cn(
                         'rounded-xl border px-3 py-2.5 text-left transition-all',
                         selected
-                          ? 'border-[#D6B26E]/55 bg-[#D6B26E]/[0.10]'
+                          ? 'border-[#C9A45A]/55 bg-[#C9A45A]/[0.10]'
                           : 'border-white/[0.08] bg-[#0A0E16] hover:border-white/[0.16] hover:bg-[#101522]',
                       )}
                     >
                       <p
                         className={cn(
                           'text-[12.5px] font-semibold',
-                          selected ? 'text-[#F3D79B]' : 'text-[#EDE9DF]',
+                          selected ? 'text-[#F3D79B]' : 'text-[#F2EFE9]',
                         )}
                       >
                         {opt.label}
@@ -342,7 +342,7 @@ export function SettingsModal({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={16} weight="duotone" className="text-[#34D399]" />
-                    <h3 className="text-[13.5px] font-semibold text-[#EDE9DF]">
+                    <h3 className="text-[13.5px] font-semibold text-[#F2EFE9]">
                       Adversarial Defense Counsel Reconciler
                     </h3>
                   </div>
@@ -367,7 +367,7 @@ export function SettingsModal({
                     'relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
                     draft.enableDefenseReconciler
                       ? 'border-[#34D399]/60 bg-[#10B981]/35'
-                      : 'border-white/[0.14] bg-[#161C2B]',
+                      : 'border-white/[0.14] bg-[#1B1714]',
                   )}
                 >
                   <span
@@ -384,29 +384,33 @@ export function SettingsModal({
 
             {/* 5. Session-Only API Keys & Model Override */}
             <section className="space-y-3 rounded-xl border border-white/[0.08] bg-[#0A0E16] p-4">
-              <div className="flex items-start gap-2.5 rounded-lg border border-[#D6B26E]/25 bg-[#D6B26E]/[0.07] px-3 py-2.5">
-                <LockSimple size={15} weight="duotone" className="mt-0.5 shrink-0 text-[#D6B26E]" />
+              <div className="flex items-start gap-2.5 rounded-lg border border-[#C9A45A]/25 bg-[#C9A45A]/[0.07] px-3 py-2.5">
+                <LockSimple size={15} weight="duotone" className="mt-0.5 shrink-0 text-[#C9A45A]" />
                 <p className="text-[11.5px] leading-relaxed text-[#CBD5E1]">
                   <strong className="text-[#F3D79B]">Session-only memory guarantee:</strong> Keys
                   pasted below stay strictly in React memory, are sent only to your local{' '}
-                  <code className="font-mono text-[#E5C585]">/api/analyze</code> endpoint, and are
-                  never written to <code className="font-mono text-[#E5C585]">localStorage</code> or
+                  <code className="font-mono text-[#D8B56D]">/api/analyze</code> endpoint, and are
+                  never written to <code className="font-mono text-[#D8B56D]">localStorage</code> or
                   disk.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+              >
                 {/* OpenAI Session Key */}
                 <div>
                   <label
                     htmlFor="session-openai-key"
-                    className="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#9BA4B5]"
+                    className="block text-[12px] font-medium text-[#A8A29A]"
                   >
-                    Session OpenAI API Key
+                    Session OpenAI API key
                   </label>
                   <div className="relative mt-1.5">
                     <input
                       id="session-openai-key"
+                      name="session-openai-key"
                       type={showOpenAiKey ? 'text' : 'password'}
                       autoComplete="off"
                       spellCheck={false}
@@ -415,13 +419,13 @@ export function SettingsModal({
                         setDraft((prev) => ({ ...prev, openAiKey: event.target.value }))
                       }
                       placeholder="sk-..."
-                      className="h-9 w-full rounded-lg border border-white/[0.09] bg-[#07090D] pl-3 pr-9 font-mono text-[12px] text-[#EDE9DF] placeholder:text-[#4F5A70] focus:border-[#D6B26E]/55 focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-white/[0.09] bg-[#0C0A08] pl-3 pr-9 font-mono text-[12px] text-[#F2EFE9] placeholder:text-[#5E5850] focus:border-[#C9A45A]/55 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowOpenAiKey((prev) => !prev)}
                       aria-label={showOpenAiKey ? 'Hide OpenAI key' : 'Show OpenAI key'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7D879B] hover:text-[#EDE9DF]"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7D879B] hover:text-[#F2EFE9]"
                     >
                       {showOpenAiKey ? <EyeSlash size={15} /> : <Eye size={15} />}
                     </button>
@@ -432,13 +436,14 @@ export function SettingsModal({
                 <div>
                   <label
                     htmlFor="session-anthropic-key"
-                    className="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#9BA4B5]"
+                    className="block text-[12px] font-medium text-[#A8A29A]"
                   >
-                    Session Anthropic API Key
+                    Session Anthropic API key
                   </label>
                   <div className="relative mt-1.5">
                     <input
                       id="session-anthropic-key"
+                      name="session-anthropic-key"
                       type={showAnthropicKey ? 'text' : 'password'}
                       autoComplete="off"
                       spellCheck={false}
@@ -447,19 +452,19 @@ export function SettingsModal({
                         setDraft((prev) => ({ ...prev, anthropicKey: event.target.value }))
                       }
                       placeholder="sk-ant-..."
-                      className="h-9 w-full rounded-lg border border-white/[0.09] bg-[#07090D] pl-3 pr-9 font-mono text-[12px] text-[#EDE9DF] placeholder:text-[#4F5A70] focus:border-[#D6B26E]/55 focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-white/[0.09] bg-[#0C0A08] pl-3 pr-9 font-mono text-[12px] text-[#F2EFE9] placeholder:text-[#5E5850] focus:border-[#C9A45A]/55 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowAnthropicKey((prev) => !prev)}
                       aria-label={showAnthropicKey ? 'Hide Anthropic key' : 'Show Anthropic key'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7D879B] hover:text-[#EDE9DF]"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7D879B] hover:text-[#F2EFE9]"
                     >
                       {showAnthropicKey ? <EyeSlash size={15} /> : <Eye size={15} />}
                     </button>
                   </div>
                 </div>
-              </div>
+              </form>
 
               {/* Optional Model Override */}
               <div>
@@ -467,7 +472,7 @@ export function SettingsModal({
                   htmlFor="session-model-override"
                   className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#9BA4B5]"
                 >
-                  <Cpu size={13} weight="duotone" className="text-[#D6B26E]" />
+                  <Cpu size={13} weight="duotone" className="text-[#C9A45A]" />
                   <span>Optional Model Override</span>
                 </label>
                 <input
@@ -480,7 +485,7 @@ export function SettingsModal({
                     setDraft((prev) => ({ ...prev, modelOverride: event.target.value }))
                   }
                   placeholder={`Leave blank for server default (${health?.defaultModel ?? 'gpt-4.1'})`}
-                  className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.09] bg-[#07090D] px-3 font-mono text-[12px] text-[#EDE9DF] placeholder:text-[#4F5A70] focus:border-[#D6B26E]/55 focus:outline-none"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.09] bg-[#0C0A08] px-3 font-mono text-[12px] text-[#F2EFE9] placeholder:text-[#4F5A70] focus:border-[#C9A45A]/55 focus:outline-none"
                 />
               </div>
             </section>
@@ -491,7 +496,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 text-[12px] font-medium text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-[#EDE9DF]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 text-[12px] font-medium text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-[#F2EFE9]"
             >
               <ArrowCounterClockwise size={14} weight="regular" />
               <span>Reset Defaults</span>
@@ -501,7 +506,7 @@ export function SettingsModal({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.09] bg-white/[0.03] px-3.5 text-[12.5px] font-medium text-[#CBD5E1] transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-[#EDE9DF]"
+                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.09] bg-white/[0.03] px-3.5 text-[12.5px] font-medium text-[#CBD5E1] transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-[#F2EFE9]"
                 >
                   Cancel
                 </button>
@@ -511,12 +516,12 @@ export function SettingsModal({
                 type="button"
                 onClick={handleSave}
                 className={cn(
-                  'inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D6B26E] px-4 text-[12.5px] font-semibold text-[#090B0F] transition-colors',
-                  'hover:bg-[#E5C585] active:bg-[#C6A15D]',
+                  'inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#C9A45A] px-4 text-[12.5px] font-semibold text-[#0C0A08] transition-colors',
+                  'hover:bg-[#D8B56D] active:bg-[#C6A15D]',
                   'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_-8px_rgba(214,178,110,0.55)]',
                 )}
               >
-                <Check size={14} weight="bold" className="text-[#090B0F]" />
+                <Check size={14} weight="bold" className="text-[#0C0A08]" />
                 <span>Save Engine Settings</span>
               </button>
             </div>

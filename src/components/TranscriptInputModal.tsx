@@ -87,7 +87,7 @@ function FileTypeIcon({ fileType }: { fileType: ParsedFileResponse['fileType'] }
   if (fileType === 'docx') {
     return <FileDoc size={13} weight="duotone" className="text-[#60A5FA]" />;
   }
-  return <FileText size={13} weight="duotone" className="text-[#D6B26E]" />;
+  return <FileText size={13} weight="duotone" className="text-[#C9A45A]" />;
 }
 
 export function TranscriptInputModal({
@@ -230,7 +230,7 @@ export function TranscriptInputModal({
         className={cn(
           'relative flex min-h-0 flex-1 flex-col rounded-xl border transition-all duration-150',
           isDragging
-            ? 'border-[#D6B26E]/70 bg-[#D6B26E]/[0.07] shadow-[0_0_32px_-12px_rgba(214,178,110,0.55)]'
+            ? 'border-[#C9A45A]/70 bg-[#C9A45A]/[0.07] shadow-[0_0_32px_-12px_rgba(214,178,110,0.55)]'
             : 'border-white/[0.08] bg-[#090C13]',
         )}
       >
@@ -250,14 +250,14 @@ export function TranscriptInputModal({
               className={cn(
                 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] font-semibold',
                 isFirst
-                  ? 'border-[#D6B26E]/35 bg-[#D6B26E]/12 text-[#E5C585]'
+                  ? 'border-[#C9A45A]/35 bg-[#C9A45A]/12 text-[#D8B56D]'
                   : 'border-[#60A5FA]/35 bg-[#3B82F6]/12 text-[#93C5FD]',
               )}
             >
               {isFirst ? 'D1' : 'D2'}
             </span>
             <div className="min-w-0">
-              <p className="truncate font-serif text-[15px] font-medium text-[#EDE9DF]">
+              <p className="truncate font-serif text-[15px] font-medium text-[#F2EFE9]">
                 {title}
               </p>
               <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-[#667085]">
@@ -270,7 +270,7 @@ export function TranscriptInputModal({
             {fileMeta && (
               <span
                 title={fileMeta.filename}
-                className="inline-flex max-w-[190px] items-center gap-1.5 rounded-md border border-[#D6B26E]/30 bg-[#D6B26E]/[0.09] px-2 py-1 font-mono text-[10.5px] font-medium text-[#E5C585]"
+                className="inline-flex max-w-[190px] items-center gap-1.5 rounded-md border border-[#C9A45A]/30 bg-[#C9A45A]/[0.09] px-2 py-1 font-mono text-[10.5px] font-medium text-[#D8B56D]"
               >
                 <FileTypeIcon fileType={fileMeta.fileType} />
                 <span className="truncate">{formatFileBadge(fileMeta)}</span>
@@ -283,14 +283,14 @@ export function TranscriptInputModal({
               disabled={uploadingSlot !== null || isAnalyzing}
               className={cn(
                 'inline-flex h-7 items-center gap-1.5 rounded-md border border-white/[0.09] bg-[#121724] px-2.5 text-[11.5px] font-medium text-[#D6D9E0] transition-colors',
-                'hover:border-[#D6B26E]/45 hover:bg-[#171E2E] hover:text-[#EDE9DF]',
+                'hover:border-[#C9A45A]/45 hover:bg-[#171E2E] hover:text-[#F2EFE9]',
                 'disabled:cursor-not-allowed disabled:opacity-45',
               )}
             >
               {isUploading ? (
-                <SpinnerGap size={13} weight="bold" className="animate-spin text-[#D6B26E]" />
+                <SpinnerGap size={13} weight="bold" className="animate-spin text-[#C9A45A]" />
               ) : (
-                <UploadSimple size={13} weight="regular" className="text-[#D6B26E]" />
+                <UploadSimple size={13} weight="regular" className="text-[#C9A45A]" />
               )}
               <span>{isUploading ? 'Parsing...' : 'Upload'}</span>
             </button>
@@ -324,15 +324,15 @@ export function TranscriptInputModal({
             }}
             spellCheck={false}
             placeholder={`Paste ${title} transcript text here, or drag & drop a .txt, .docx, or .pdf deposition file...\n\nExample:\nDEPOSITION OF MARCUS VANCE\nDate: March 14, 2023\nQ: Did you review the safety audit before signing?\nA: No, I never saw that report prior to launch.`}
-            className="h-[320px] w-full flex-1 resize-none bg-transparent px-3.5 py-3 font-mono text-[12px] leading-[1.65] text-[#EDE9DF] placeholder:text-[#4F5A70] focus:outline-none obsidian-scroll sm:h-[380px]"
+            className="h-[320px] w-full flex-1 min-h-[340px] resize-y bg-transparent px-3.5 py-3 font-mono text-[12px] leading-[1.65] text-[#F2EFE9] placeholder:text-[#4F5A70] focus:outline-none obsidian-scroll sm:h-[380px]"
           />
 
           {isDragging && (
-            <div className="pointer-events-none absolute inset-2 flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#D6B26E]/75 bg-[#0D1119]/92 backdrop-blur-sm">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D6B26E]/40 bg-[#D6B26E]/15 text-[#E5C585]">
+            <div className="pointer-events-none absolute inset-2 flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#C9A45A]/75 bg-[#12100E]/92 backdrop-blur-sm">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#C9A45A]/40 bg-[#C9A45A]/15 text-[#D8B56D]">
                 <CloudArrowUp size={24} weight="duotone" />
               </span>
-              <p className="mt-2.5 font-serif text-[16px] font-medium text-[#EDE9DF]">
+              <p className="mt-2.5 font-serif text-[16px] font-medium text-[#F2EFE9]">
                 Drop file into {title}
               </p>
               <p className="mt-0.5 font-mono text-[11px] text-[#9BA4B5]">
@@ -343,8 +343,8 @@ export function TranscriptInputModal({
 
           {isUploading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090C13]/85 backdrop-blur-xs">
-              <SpinnerGap size={26} weight="bold" className="animate-spin text-[#D6B26E]" />
-              <p className="mt-2 font-mono text-[11.5px] text-[#E5C585]">
+              <SpinnerGap size={26} weight="bold" className="animate-spin text-[#C9A45A]" />
+              <p className="mt-2 font-mono text-[11.5px] text-[#D8B56D]">
                 Extracting transcript text...
               </p>
             </div>
@@ -385,25 +385,25 @@ export function TranscriptInputModal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[95vw] max-w-[1220px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0D1119] text-[#EDE9DF] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[95vw] max-w-[1220px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#12100E] text-[#F2EFE9] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
           {/* Champagne top specular accent */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D6B26E]/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A45A]/45 to-transparent"
           />
 
           {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#D6B26E]">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#C9A45A]">
                   Custom Deposition Ingestion
                 </span>
                 <span className="rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9.5px] text-[#9BA4B5]">
                   .TXT · .DOCX · .PDF
                 </span>
               </div>
-              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#EDE9DF]">
+              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#F2EFE9]">
                 Upload or Edit Deposition Transcripts
               </Dialog.Title>
               <Dialog.Description className="mt-0.5 text-[12.5px] text-[#9BA4B5]">
@@ -417,9 +417,9 @@ export function TranscriptInputModal({
                 type="button"
                 onClick={handleSwapTranscripts}
                 disabled={isAnalyzing || uploadingSlot !== null}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.09] bg-[#121724] px-2.5 text-[12px] font-medium text-[#CBD5E1] transition-colors hover:border-[#D6B26E]/40 hover:bg-[#171E2E] hover:text-[#EDE9DF] disabled:opacity-45"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.09] bg-[#121724] px-2.5 text-[12px] font-medium text-[#CBD5E1] transition-colors hover:border-[#C9A45A]/40 hover:bg-[#171E2E] hover:text-[#F2EFE9] disabled:opacity-45"
               >
-                <ArrowsLeftRight size={14} weight="regular" className="text-[#D6B26E]" />
+                <ArrowsLeftRight size={14} weight="regular" className="text-[#C9A45A]" />
                 <span className="hidden sm:inline">Swap Transcripts</span>
               </button>
 
@@ -427,7 +427,7 @@ export function TranscriptInputModal({
                 <button
                   type="button"
                   aria-label="Close transcript editor"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#EDE9DF]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#F2EFE9]"
                 >
                   <X size={15} weight="bold" />
                 </button>
@@ -446,7 +446,7 @@ export function TranscriptInputModal({
           {/* Footer CTA Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0A0D14] px-5 py-3.5 sm:px-6">
             <div className="flex items-center gap-2 text-[12px] text-[#8B95A9]">
-              <FileText size={14} weight="duotone" className="shrink-0 text-[#D6B26E]/80" />
+              <FileText size={14} weight="duotone" className="shrink-0 text-[#C9A45A]/80" />
               <span>
                 Counsel objections are isolated automatically; quotes are grounded strictly to
                 witness answers.
@@ -457,7 +457,7 @@ export function TranscriptInputModal({
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.09] bg-white/[0.03] px-3.5 text-[12.5px] font-medium text-[#CBD5E1] transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-[#EDE9DF]"
+                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.09] bg-white/[0.03] px-3.5 text-[12.5px] font-medium text-[#CBD5E1] transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-[#F2EFE9]"
                 >
                   Cancel
                 </button>
@@ -468,16 +468,16 @@ export function TranscriptInputModal({
                 onClick={handleRunAnalysis}
                 disabled={!canSubmit}
                 className={cn(
-                  'inline-flex h-9 items-center gap-2 rounded-lg bg-[#D6B26E] px-4 text-[12.5px] font-semibold text-[#090B0F] transition-colors',
-                  'hover:bg-[#E5C585] active:bg-[#C6A15D]',
+                  'inline-flex h-9 items-center gap-2 rounded-lg bg-[#C9A45A] px-4 text-[12.5px] font-semibold text-[#0C0A08] transition-colors',
+                  'hover:bg-[#D8B56D] active:bg-[#C6A15D]',
                   'disabled:cursor-not-allowed disabled:opacity-45',
                   'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_-8px_rgba(214,178,110,0.55)]',
                 )}
               >
                 {isAnalyzing ? (
-                  <SpinnerGap size={15} weight="bold" className="animate-spin text-[#090B0F]" />
+                  <SpinnerGap size={15} weight="bold" className="animate-spin text-[#0C0A08]" />
                 ) : (
-                  <Play size={14} weight="fill" className="text-[#090B0F]" />
+                  <Play size={14} weight="fill" className="text-[#0C0A08]" />
                 )}
                 <span>{isAnalyzing ? 'Running Analysis...' : 'Run Contradiction Analysis'}</span>
               </button>

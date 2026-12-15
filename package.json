@@ -1,0 +1,40 @@
+{
+  "name": "crosscheck-deposition-detector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CrossCheck — Production-ready legal deposition contradiction detector with 100% deterministic, explainable confidence scoring.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc --noEmit",
+    "start": "tsx src/server/prod.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.2",
+    "@hono/node-server": "^1.14.1",
+    "dotenv": "^16.4.7",
+    "hono": "^4.7.4",
+    "lucide-react": "^0.475.0",
+    "mammoth": "^1.9.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "unpdf": "^0.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@hono/vite-dev-server": "^0.18.2",
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.1",
+    "vitest": "^3.0.7"
+  }
+}

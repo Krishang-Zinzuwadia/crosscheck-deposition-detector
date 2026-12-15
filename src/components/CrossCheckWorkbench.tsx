@@ -11,7 +11,6 @@ import type {
 } from '@/engine/types';
 import { analyzeDepositions, ApiClientError, fetchHealth } from '@/lib/api';
 import { TopBar } from '@/components/TopBar';
-import { CaseSummaryBar, type SummaryFilterMode } from '@/components/CaseSummaryBar';
 import { TranscriptViewer } from '@/components/TranscriptViewer';
 import {
   FindingsPanel,
@@ -72,7 +71,7 @@ function saveTriage(caseKey: string, triage: PersistedTriage): void {
   try {
     window.localStorage.setItem(getTriageStorageKey(caseKey), JSON.stringify(triage));
   } catch {
-    // Ignore quota errors
+    // Ignore storage quota errors
   }
 }
 
@@ -99,7 +98,6 @@ export function CrossCheckWorkbench({
 
   const [report, setReport] = useState<AnalysisReport | null>(initialReport);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisStage, setAnalysisStage] = useState<1 | 2 | 3>(1);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<FindingsTab>('ALL');
@@ -111,17 +109,14 @@ export function CrossCheckWorkbench({
   const [scrollTrigger, setScrollTrigger] = useState(0);
   const [suppressedOpen, setSuppressedOpen] = useState(false);
 
-  // Per-case attorney triage state
   const triageKey = isCustomTranscript ? 'custom' : activeCaseId ?? 'default';
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(new Set());
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
   const [promotedIds, setPromotedIds] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState<Record<string, string>>({});
 
-  // Session settings (API keys stay strictly in React memory, never written to storage)
   const [settings, setSettings] = useState<SessionSettings>(DEFAULT_SETTINGS);
 
-  // Modals
   const [inputModalOpen, setInputModalOpen] = useState(false);
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
@@ -134,16 +129,14 @@ export function CrossCheckWorkbench({
     [cases, activeCaseId, isCustomTranscript]
   );
 
-  // Refresh server health on mount
   useEffect(() => {
     fetchHealth()
       .then((h) => setHealth(h))
       .catch(() => {
-        // Keep SSR initialHealth on transient error
+        // Retain SSR health on transient failure
       });
   }, []);
 
-  // Load persisted attorney triage whenever case changes
   useEffect(() => {
     const saved = loadTriage(triageKey);
     setPinnedIds(new Set(saved.pinnedIds));
@@ -173,15 +166,11 @@ export function CrossCheckWorkbench({
     async (
       t1: string,
       t2: string,
-      opts?: { caseId?: string; overrideSettings?: SessionSettings; silentToast?: boolean }
+      opts?: { caseId?: string; overrideSettings?: SessionSettings }
     ) => {
       const activeSettings = opts?.overrideSettings ?? settings;
       setIsAnalyzing(true);
       setErrorMessage(null);
-      setAnalysisStage(1);
-
-      const stage2Timer = window.setTimeout(() => setAnalysisStage(2), 180);
-      const stage3Timer = window.setTimeout(() => setAnalysisStage(3), 460);
 
       try {
         const nextReport = await analyzeDepositions(
@@ -206,15 +195,13 @@ export function CrossCheckWorkbench({
         setSuppressedOpen(false);
         setActiveTab('ALL');
 
-        if (!opts?.silentToast) {
-          const activeCount = nextReport.activeFindings.length;
-          const suppressedCount = nextReport.suppressedFindings.length;
-          toast.success(
-            activeCount === 0
-              ? `Verified clean testimony (${suppressedCount} minor variance${suppressedCount === 1 ? '' : 's'} suppressed)`
-              : `Found ${activeCount} impeachable contradiction${activeCount === 1 ? '' : 's'} (${suppressedCount} false positive${suppressedCount === 1 ? '' : 's'} quarantined)`
-          );
-        }
+        const activeCount = nextReport.activeFindings.length;
+        const suppressedCount = nextReport.suppressedFindings.length;
+        toast.success(
+          activeCount === 0
+            ? `Clean testimony verified (${suppressedCount} minor variance${suppressedCount === 1 ? '' : 's'} filtered)`
+            : `${activeCount} contradiction${activeCount === 1 ? '' : 's'} verified (${suppressedCount} false positive${suppressedCount === 1 ? '' : 's'} suppressed)`
+        );
       } catch (err) {
         const msg =
           err instanceof ApiClientError
@@ -225,8 +212,6 @@ export function CrossCheckWorkbench({
         setErrorMessage(msg);
         toast.error(msg);
       } finally {
-        window.clearTimeout(stage2Timer);
-        window.clearTimeout(stage3Timer);
         setIsAnalyzing(false);
       }
     },
@@ -246,10 +231,6 @@ export function CrossCheckWorkbench({
     },
     [cases, runAnalysis]
   );
-
-  const handleSelectCustomTranscript = useCallback(() => {
-    setInputModalOpen(true);
-  }, []);
 
   const handleSubmitCustomTranscripts = useCallback(
     (t1: string, t2: string) => {
@@ -280,11 +261,8 @@ export function CrossCheckWorkbench({
     (id: string) => {
       setPinnedIds((prev) => {
         const next = new Set(prev);
-        if (next.has(id)) {
-          next.delete(id);
-        } else {
-          next.add(id);
-        }
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
         persistTriage(next, dismissedIds, promotedIds, notes);
         return next;
       });
@@ -344,24 +322,10 @@ export function CrossCheckWorkbench({
     [dismissedIds, persistTriage, pinnedIds, promotedIds]
   );
 
-  const handleSummaryFilterChange = useCallback((filter: SummaryFilterMode) => {
-    setActiveTab(filter);
-  }, []);
-
-  const handleJumpToSuppressed = useCallback(() => {
-    setSuppressedOpen(true);
-    window.setTimeout(() => {
-      suppressedSectionRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }, 80);
-  }, []);
-
   const handleSaveSettings = useCallback(
     (nextSettings: SessionSettings) => {
       setSettings(nextSettings);
-      toast.success('Engine settings saved for this session');
+      toast.success('Engine settings saved');
       void runAnalysis(transcript1, transcript2, {
         caseId: activeCaseId ?? undefined,
         overrideSettings: nextSettings,
@@ -370,7 +334,6 @@ export function CrossCheckWorkbench({
     [activeCaseId, runAnalysis, transcript1, transcript2]
   );
 
-  // Effective visible active findings (respecting attorney dismiss/promote) for transcript highlights & keyboard navigation
   const effectiveActiveFindings = useMemo(() => {
     if (!report) return [];
     const baseActive = report.activeFindings.filter((f) => !dismissedIds.has(f.id));
@@ -385,7 +348,7 @@ export function CrossCheckWorkbench({
     return [...remainingSuppressed, ...dismissed];
   }, [report, dismissedIds, promotedIds]);
 
-  // Keyboard shortcuts: j / k to step through active findings, Escape to clear selection
+  // Keyboard navigation: j / k step through active contradictions, Escape clears selection
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -412,8 +375,7 @@ export function CrossCheckWorkbench({
         if (effectiveActiveFindings.length === 0) return;
         e.preventDefault();
         const idx = effectiveActiveFindings.findIndex((f) => f.id === selectedFindingId);
-        const prevIdx =
-          idx <= 0 ? effectiveActiveFindings.length - 1 : idx - 1;
+        const prevIdx = idx <= 0 ? effectiveActiveFindings.length - 1 : idx - 1;
         handleSelectFinding(effectiveActiveFindings[prevIdx].id);
       } else if (e.key === 'Escape') {
         setSelectedFindingId(null);
@@ -432,16 +394,15 @@ export function CrossCheckWorkbench({
     settingsModalOpen,
   ]);
 
-  const summaryFilterMode: SummaryFilterMode =
-    activeTab === 'DIRECT' || activeTab === 'INFERENTIAL' ? activeTab : 'ALL';
-
   return (
     <Tooltip.Provider delayDuration={200}>
-      <div className="min-h-screen flex flex-col bg-[#07090D] text-[#EDE9DF] obsidian-ambient">
+      <div className="min-h-screen lg:h-screen flex flex-col bg-[#0C0A08] text-[#F2EFE9] lg:overflow-hidden">
         <TopBar
           cases={cases}
           activeCaseId={activeCaseId}
           isCustomTranscript={isCustomTranscript}
+          witnessName={report?.transcript1.metadata.witnessName ?? activeCase?.witnessName ?? null}
+          elapsedLabel={report?.audit.elapsedBetweenDepositions ?? null}
           executionMode={report?.audit.executionMode ?? null}
           modelUsed={report?.audit.modelUsed ?? null}
           health={health}
@@ -449,92 +410,77 @@ export function CrossCheckWorkbench({
           hasReport={Boolean(report)}
           isAnalyzing={isAnalyzing}
           onSelectCase={handleSelectCase}
-          onSelectCustomTranscript={handleSelectCustomTranscript}
+          onSelectCustomTranscript={() => setInputModalOpen(true)}
           onOpenTranscriptInput={() => setInputModalOpen(true)}
           onOpenSettings={() => setSettingsModalOpen(true)}
           onOpenAuditLog={() => setAuditModalOpen(true)}
           onOpenExportBrief={() => setExportModalOpen(true)}
-        />
-
-        <CaseSummaryBar
-          report={report}
-          activeCase={activeCase}
-          activeFilter={summaryFilterMode}
-          isAnalyzing={isAnalyzing}
-          analysisStage={analysisStage}
-          onFilterChange={handleSummaryFilterChange}
-          onJumpToSuppressed={handleJumpToSuppressed}
           onReAnalyze={() =>
             void runAnalysis(transcript1, transcript2, {
               caseId: activeCaseId ?? undefined,
             })
           }
-          onInspectConfidence={() => setAuditModalOpen(true)}
         />
 
         {errorMessage && (
-          <div className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 pt-3">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
-              <div className="flex items-center gap-2.5">
-                <WarningCircle size={18} weight="duotone" className="text-red-400 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setErrorMessage(null)}
-                className="text-xs font-medium text-red-300 hover:text-red-100 underline underline-offset-2"
-              >
-                Dismiss
-              </button>
+          <div className="shrink-0 bg-[#241313] border-b border-[#462020] px-5 py-2 flex items-center justify-between gap-3 text-[13px] text-[#F3B0B0]">
+            <div className="flex items-center gap-2">
+              <WarningCircle size={16} weight="duotone" className="text-[#E55353] shrink-0" />
+              <span>{errorMessage}</span>
             </div>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="text-[12px] text-[#F2EFE9] underline underline-offset-2"
+            >
+              Dismiss
+            </button>
           </div>
         )}
 
-        {/* Main Dual-Pane Workbench: Synchronized Transcripts (55%) | Actionable Findings (45%) */}
-        <main className="mx-auto w-full max-w-[1680px] flex-1 px-4 sm:px-6 py-4">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <section className="xl:col-span-7 xl:sticky xl:top-[72px] xl:h-[calc(100vh-92px)] flex flex-col min-h-[560px]">
-              <TranscriptViewer
-                transcript1={report?.transcript1 ?? null}
-                transcript2={report?.transcript2 ?? null}
-                findings={effectiveActiveFindings}
-                suppressedFindings={effectiveSuppressedFindings}
-                selectedFindingId={selectedFindingId}
-                scrollTrigger={scrollTrigger}
-                isLoading={isAnalyzing}
-                onSelectFinding={handleSelectFinding}
-              />
-            </section>
+        {/* Full-height architectural 2-pane split: Certified Transcripts (58%) | Focused Inspector (42%) */}
+        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
+          <section className="lg:col-span-7 min-h-[540px] lg:min-h-0 lg:border-r lg:border-[#25211C] flex flex-col">
+            <TranscriptViewer
+              transcript1={report?.transcript1 ?? null}
+              transcript2={report?.transcript2 ?? null}
+              findings={effectiveActiveFindings}
+              suppressedFindings={effectiveSuppressedFindings}
+              selectedFindingId={selectedFindingId}
+              scrollTrigger={scrollTrigger}
+              isLoading={isAnalyzing}
+              onSelectFinding={handleSelectFinding}
+            />
+          </section>
 
-            <section className="xl:col-span-5 flex flex-col min-w-0">
-              <FindingsPanel
-                report={report}
-                activeTab={activeTab}
-                sortBy={sortBy}
-                searchQuery={searchQuery}
-                selectedFindingId={selectedFindingId}
-                pinnedIds={pinnedIds}
-                dismissedIds={dismissedIds}
-                promotedIds={promotedIds}
-                notes={notes}
-                suppressedOpen={suppressedOpen}
-                suppressedSectionRef={suppressedSectionRef}
-                onTabChange={setActiveTab}
-                onSortChange={setSortBy}
-                onSearchChange={setSearchQuery}
-                onSelectFinding={handleSelectFinding}
-                onTogglePin={handleTogglePin}
-                onDismissFinding={handleDismissFinding}
-                onRestoreDismissed={handleRestoreDismissed}
-                onPromoteSuppressed={handlePromoteSuppressed}
-                onNoteChange={handleNoteChange}
-                onToggleSuppressedOpen={() => setSuppressedOpen((prev) => !prev)}
-              />
-            </section>
-          </div>
+          <section className="lg:col-span-5 min-h-[540px] lg:min-h-0 flex flex-col border-t lg:border-t-0 border-[#25211C]">
+            <FindingsPanel
+              report={report}
+              activeTab={activeTab}
+              sortBy={sortBy}
+              searchQuery={searchQuery}
+              selectedFindingId={selectedFindingId}
+              pinnedIds={pinnedIds}
+              dismissedIds={dismissedIds}
+              promotedIds={promotedIds}
+              notes={notes}
+              suppressedOpen={suppressedOpen}
+              suppressedSectionRef={suppressedSectionRef}
+              onTabChange={setActiveTab}
+              onSortChange={setSortBy}
+              onSearchChange={setSearchQuery}
+              onSelectFinding={handleSelectFinding}
+              onTogglePin={handleTogglePin}
+              onDismissFinding={handleDismissFinding}
+              onRestoreDismissed={handleRestoreDismissed}
+              onPromoteSuppressed={handlePromoteSuppressed}
+              onNoteChange={handleNoteChange}
+              onToggleSuppressedOpen={() => setSuppressedOpen((prev) => !prev)}
+            />
+          </section>
         </main>
 
-        {/* Radix Obsidian Modals */}
+        {/* Radix Modals */}
         <TranscriptInputModal
           open={inputModalOpen}
           onOpenChange={setInputModalOpen}

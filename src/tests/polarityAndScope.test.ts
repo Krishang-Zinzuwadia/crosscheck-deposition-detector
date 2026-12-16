@@ -86,15 +86,30 @@ describe('Stage 3 — Polarity Inversion & 5-Domain Antonym Analyzer', () => {
     expect(res.oppositionScore).toBeGreaterThanOrEqual(0.55);
   });
 
-  it('detects Action/Authorization antonym opposition ("vitals were textbook" vs "dropped sharply")', () => {
+  it('detects "nothing happened" against an event ("no complications" vs "a complication")', () => {
     const res = analyzePolarity(
-      "None whatsoever. The patient's vitals were textbook from start to finish.",
-      'Well, blood pressure dropped sharply for four minutes, which is why we paused the incision.',
+      'There were no complications during the procedure.',
+      'There was a complication during the procedure, so we paused the incision.',
     );
-
     expect(res.polarityInversion).toBe(true);
-    expect(res.matchedAntonymPairs.some((p) => p.domain === 'Action/Authorization')).toBe(true);
-    expect(res.oppositionScore).toBeGreaterThanOrEqual(0.9);
+    expect(res.matchedAntonymPairs.some((p) => p.domain === 'Uneventful/Event')).toBe(true);
+  });
+
+  it.each([
+    ['I never signed the agreement.', 'I signed the agreement on June 2nd.', 'never signed', 'signed'],
+    ["I didn't pay the invoice.", 'I paid the invoice in full.', "didn't pay", 'paid'],
+    ['I refused to sign it.', 'I signed it the next morning.', 'refused', 'signed'],
+  ])('counts a denial against the same act: %s / %s', (q1, q2, t1, t2) => {
+    const pair = analyzePolarity(q1, q2).matchedAntonymPairs.find((p) => p.domain === 'Action/Authorization');
+    expect(pair).toEqual({ domain: 'Action/Authorization', term1: t1, term2: t2 });
+  });
+
+  it.each([
+    ['I refused to discuss it.', 'I paid the invoice.'],
+    ['I never approved the budget.', 'I signed the lease.'],
+    ['No issues at all.', 'She filed a complaint.'],
+  ])('does not treat different acts as opposites: %s / %s', (q1, q2) => {
+    expect(analyzePolarity(q1, q2).matchedAntonymPairs).toEqual([]);
   });
 
   it('suppresses sideB action terms preceded by local negation ("didn\'t sign" must not clash with "never signed")', () => {
@@ -137,9 +152,25 @@ describe('Stage 3 — Entity & Question-Scope Alignment Analyzer', () => {
     );
 
     expect(res.scopeShiftDetected).toBe(true);
-    expect(res.scopeShiftDetail).toMatch(/location scope shift/i);
+    expect(res.scopeShiftKind).toBe('location');
+    expect(res.scopeShiftDetail).toMatch(/^one question named a specific place \('warehouse'\), the other a general area \('.+'\)$/);
     expect(res.sharedEntities.some((e) => e.toLowerCase().includes('hargrove'))).toBe(true);
     expect(res.questionScopeMatch).toBeLessThanOrEqual(0.45);
+  });
+
+  it('detects General-to-Specific location shift in the other direction ("area" -> "warehouse")', () => {
+    const res = analyzeScopeAlignment(
+      'Have you ever been to the Hargrove Street area?',
+      'No, never. I have never been anywhere near Hargrove Street.',
+      'Have you been inside the warehouse on Hargrove Street?',
+      'Yes, I went to the warehouse once to drop off a package.',
+      'Hargrove Street',
+    );
+
+    expect(res.scopeShiftKind).toBe('location');
+    expect(res.scopeShiftDetail).toBe(
+      "one question was about a general area ('area'), the other a specific place ('warehouse')",
+    );
   });
 
   it('detects Modality scope shift (verbal "speak to" -> visual "see")', () => {
@@ -152,8 +183,27 @@ describe('Stage 3 — Entity & Question-Scope Alignment Analyzer', () => {
     );
 
     expect(res.scopeShiftDetected).toBe(true);
-    expect(res.scopeShiftDetail).toMatch(/modality scope shift/i);
+    expect(res.scopeShiftKind).toBe('modality');
+    // The quoted cue word comes from the question or the answer ("might have seen me").
+    expect(res.scopeShiftDetail).toMatch(
+      /^one question was about being told \('speak to'\), the other about seeing \('(see|seen)'\)$/,
+    );
     expect(res.questionScopeMatch).toBeLessThanOrEqual(0.45);
+  });
+
+  it('detects in-person vs indirect-contact modality shift ("met" -> "knew of") on the Daniel Cho exchange', () => {
+    const res = analyzeScopeAlignment(
+      'Had you met Daniel Cho before November 3rd?',
+      "No. I'd never heard of him before this whole thing started.",
+      'And Daniel Cho — did you know him?',
+      'I knew of him. We had mutual friends.',
+      'Daniel Cho',
+    );
+
+    expect(res.scopeShiftKind).toBe('modality');
+    expect(res.scopeShiftDetail).toBe(
+      "one question was about meeting in person ('met'), the other about indirect contact ('knew of')",
+    );
   });
 
   it('detects Role/Capacity scope shift ("department chair" -> "private clinic")', () => {
@@ -166,7 +216,10 @@ describe('Stage 3 — Entity & Question-Scope Alignment Analyzer', () => {
     );
 
     expect(res.scopeShiftDetected).toBe(true);
-    expect(res.scopeShiftDetail).toMatch(/role\/capacity scope shift/i);
+    expect(res.scopeShiftKind).toBe('role');
+    expect(res.scopeShiftDetail).toMatch(
+      /^one question was about an official role \('department chair'\), the other about personal dealings \('private (practice|clinic)'\)$/,
+    );
     expect(res.questionScopeMatch).toBeLessThanOrEqual(0.45);
   });
 
@@ -181,6 +234,40 @@ describe('Stage 3 — Entity & Question-Scope Alignment Analyzer', () => {
 
     expect(res.scopeShiftDetected).toBe(false);
     expect(res.scopeShiftDetail).toBeNull();
+    expect(res.scopeShiftKind).toBeNull();
     expect(res.questionScopeMatch).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('writes scope-shift details in plain English for lawyers (no analyzer labels like "scope shift" or "Role/Capacity")', () => {
+    const shifted = [
+      analyzeScopeAlignment(
+        'Have you ever been to the Hargrove Street warehouse?',
+        "No, never. I don't even know where that is.",
+        'Had you ever visited the Hargrove Street area?',
+        "I mean, I've driven through that part of town.",
+        'Hargrove Street',
+      ),
+      analyzeScopeAlignment(
+        'Did you speak to anyone that night?',
+        'No, I was alone.',
+        'Did anyone see you that evening?',
+        'My neighbor, Tom, might have seen me.',
+        'Neighbor Tom',
+      ),
+      analyzeScopeAlignment(
+        'As department chair, did you ever approve off-label dosing protocols?',
+        'As department chair, I never approved off-label dosing protocols at St. Jude.',
+        'Did you authorize off-label adjustments in your private practice?',
+        'In my private clinic consultations, I occasionally adjusted protocols.',
+        'Off-label dosing protocols',
+      ),
+    ];
+
+    for (const res of shifted) {
+      expect(res.scopeShiftDetected).toBe(true);
+      expect(res.scopeShiftKind).not.toBeNull();
+      expect(res.scopeShiftDetail).toMatch(/^one question /);
+      expect(res.scopeShiftDetail).not.toMatch(/scope shift|role\/capacity|modality|specific->general|->/i);
+    }
   });
 });

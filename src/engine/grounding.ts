@@ -875,11 +875,11 @@ function buildUngroundedResult(
   const questionLeakage = options.questionLeakage ?? false;
   const transcriptSwap = options.transcriptSwap ?? false;
 
-  let citation = 'Ungrounded';
+  let citation = 'Not found in transcript';
   if (questionLeakage) {
-    citation = 'Question Leakage (Excluded)';
+    citation = 'From a question, not an answer';
   } else if (transcriptSwap) {
-    citation = 'Transcript Swap (Excluded)';
+    citation = 'From the other deposition';
   }
 
   return {

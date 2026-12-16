@@ -1,0 +1,45 @@
+{
+  "id": "12-pressure-cooker-burn",
+  "title": "Pruett v. PrimaChef: electric pressure cooker lid failure",
+  "format": "qa-period-linenumbers",
+  "transcript1": "                                                          Page 1\n 1               IN THE CIRCUIT COURT OF BELTON COUNTY\n 2\n 3   JOANNE MARIE PRUETT and DALE        )\n 4   PRUETT,                             )\n 5                   Plaintiffs,         )\n 6           vs.                         )   Case No. 24-L-00318\n 7   PRIMACHEF HOME APPLIANCES, INC.,    )\n 8                   Defendant.          )\n 9\n10              DEPOSITION OF JOANNE MARIE PRUETT\n11                     Taken May 8, 2024\n12\n13   APPEARANCES:\n14     For the Plaintiffs: Hannah Rivkin, Rivkin Trial Group\n15     For the Defendant:  Gordon Stanhope, Stanhope Ellery LLP\n16\n17            JOANNE MARIE PRUETT, having been first duly\n18       sworn, testified as follows:\n19                         EXAMINATION\n20       BY MR. STANHOPE:\n21         Q.   Please state your name for the record.\n22         A.   Joanne Marie Pruett.\n23         Q.   Where do you live, Mrs. Pruett?\n24         A.   72 Oriole Drive in Belton Springs.\n25         Q.   Who lives in the home with you?\n\n                                                          Page 2\n 1         A.   My husband, Dale, and our son Caleb. He's sixteen.\n 2         Q.   What do you do for work?\n 3         A.   I'm a dental hygienist. Part-time now, since the\n 4    burns.\n 5         Q.   Let's talk about the pressure cooker. What brand was\n 6    it?\n 7         A.   A PrimaChef. The six-quart electric one.\n 8         Q.   How long had you owned it?\n 9         A.   I'd had it maybe two weeks. It was a little gift to\n10    myself.\n11         Q.   Before you first used it, did you read the\n12    instructions?\n13         A.   Yes. I read the whole manual before I ever used it.\n14         Q.   When did the incident happen?\n15         A.   It was Sunday, November 5th, around dinnertime.\n16         Q.   What were you cooking?\n17         A.   Beef stew. My mother's recipe.\n18         Q.   What setting did you use?\n19         A.   I think I set it for twenty minutes on high.\n20         Q.   Who else was home at the time?\n21         A.   Nobody.\n22    I was home alone. Dale was at work at the depot, and Caleb\n23    was at a friend's house.\n24         Q.   Describe what happened.\n25               MS. RIVKIN:  Objection, form. Go ahead.\n\n                                                          Page 3\n 1         A.   The timer beeped and I was a few feet away at the\n 2    counter. I never touched the lid. It blew open on its own.\n 3         Q.   What did you see?\n 4         A.   A burst of steam and stew. It hit my left arm.\n 5         Q.   What injuries did you sustain?\n 6         A.   The burns covered most of my left forearm. I was in\n 7    the burn unit at St. Agnes for three days.\n 8         Q.   Have you had any surgery?\n 9         A.   A skin graft in December.\n10         Q.   Where is the cooker now?\n11         A.   My attorney has it. It went to our expert.\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n",
+  "transcript2": "                                                          Page 1\n 1               IN THE CIRCUIT COURT OF BELTON COUNTY\n 2\n 3   JOANNE MARIE PRUETT and DALE        )\n 4   PRUETT,                             )\n 5                   Plaintiffs,         )\n 6           vs.                         )   Case No. 24-L-00318\n 7   PRIMACHEF HOME APPLIANCES, INC.,    )\n 8                   Defendant.          )\n 9\n10         CONTINUED DEPOSITION OF JOANNE MARIE PRUETT\n11                  Taken November 19, 2024\n12\n13   APPEARANCES:\n14     For the Plaintiffs: Hannah Rivkin, Rivkin Trial Group\n15     For the Defendant:  Gordon Stanhope, Stanhope Ellery LLP\n16\n17            JOANNE MARIE PRUETT, having been previously\n18       sworn, testified further as follows:\n19                  EXAMINATION (Continued)\n20       BY MR. STANHOPE:\n21         Q.   Mrs. Pruett, you understand you remain under oath\n22    from May?\n23         A.   Yes.\n24         Q.   Since May, have you had any additional treatment?\n25         A.   Another round of therapy on the graft site. It's\n\n                                                          Page 2\n 1    still tight.\n 2         Q.   Let's go back to the cooker. Where did you buy it?\n 3         A.   At Hollister's. Brand new.\n 4    I'd only had it two weeks, got it on Black Friday. It was a\n 5    doorbuster.\n 6         Q.   Did you review any written materials that came with\n 7    it?\n 8         A.   I never read the manual. I'd used my mom's for years,\n 9    so I knew how they worked.\n10         Q.   How long was the cooking cycle set for?\n11         A.   I don't remember exactly what I set the timer for.\n12    It was stew, so probably a while.\n13         Q.   Where was your son when it happened?\n14         A.   Caleb was at his friend Jaden's.\n15         Q.   Describe for me, step by step, what you did when the\n16    timer went off.\n17               MS. RIVKIN:  Objection, asked and answered. Go\n18    ahead.\n19         A.   I went over to the cooker.\n20    I had my hand on the lid and was twisting it when it blew.\n21    Stew went everywhere.\n22         Q.   What happened right after that?\n23         A.   Dale pulled me over to the sink and ran cold water\n24    on my arm. Then he called 911.\n25         Q.   Describe your injuries.\n\n                                                          Page 3\n 1         A.   Second-degree, on my left forearm and my hand. They\n 2    kept me three days at St. Agnes.\n 3         Q.   Where is the unit today?\n 4         A.   With our expert.\n 5         Q.   Have you returned to full-time work?\n 6         A.   No, still part-time.\n 7         Q.   Have you bought another pressure cooker?\n 8         A.   No. I won't have one in the house.\n 9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "I read the whole manual before I ever used it",
+      "t2": "I never read the manual. I'd used my mom's for years",
+      "why": "She first swore she read the entire manual before first use, then testified she never read it."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "I never touched the lid. It blew open on its own",
+      "t2": "I had my hand on the lid and was twisting it",
+      "why": "She first denied touching the lid, then testified she was twisting it open when it blew."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "It was Sunday, November 5th, around dinnertime",
+      "t2": "I'd only had it two weeks, got it on Black Friday",
+      "why": "Black Friday is the day after Thanksgiving in late November, so a cooker bought on Black Friday and owned only two weeks could not have injured her on November 5."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I was home alone. Dale was at work at the depot",
+      "t2": "Dale pulled me over to the sink and ran cold water",
+      "why": "If her husband pulled her to the sink right after the burn, he was home, not at work."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "The burns covered most of my left forearm",
+      "t2": "Second-degree, on my left forearm and my hand",
+      "why": "The second answer adds compatible detail (burn degree, hand involvement) to the same forearm injury."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "I think I set it for twenty minutes on high",
+      "t2": "I don't remember exactly what I set the timer for",
+      "why": "A hedged estimate followed by an admission of uncertain memory is not a reversal; she never asserts a different setting."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "06-fairmount-intersection-crash",
+  "title": "Darrow v. Petrakis: pickup driver in a Fairmount Avenue intersection collision",
+  "format": "qa-colon",
+  "transcript1": "IN THE COURT OF COMMON PLEAS OF LINDENWOOD COUNTY\nCELESTE DARROW, Plaintiff, v. NOLAN JAMES PETRAKIS, Defendant.\nCase No. CV-2024-11953\nDEPOSITION OF NOLAN JAMES PETRAKIS\nTaken February 11, 2025\nAppearances: Marisa Vargas, Esq., for Plaintiff; Daniel Luttrell, Esq., for Defendant\nEXAMINATION BY MS. VARGAS\n\nQ: State your full name, please.\nA: Nolan James Petrakis.\nQ: How old are you, Mr. Petrakis?\nA: Forty-four.\nQ: What do you do for a living?\nA: I'm a maintenance mechanic at the Corliss bottling plant. I've been there about eight years.\nQ: You were involved in a collision on October 8th of last year at Fairmount Avenue and 9th Street?\nA: Yes.\nQ: What were you driving?\nA: My 2017 Silverado. The gray one.\nQ: Which direction were you traveling?\nA: West on Fairmount, toward downtown.\nQ: How long had you been driving before the collision?\nA: About ten minutes. I'd just stopped for gas at the Gas-N-Go on Delmar.\nQ: Describe the lighting conditions as you approached 9th Street.\nA: The sun was low, right in front of me, coming straight down Fairmount. It was hard to see.\nQ: What color was your traffic signal when you entered the intersection?\nA: Green. I'm positive it was green.\nQ: How fast were you going?\nA: About 30, 35 tops. The limit there is 35.\nQ: Were you using your phone at any point before the collision?\nMR. LUTTRELL: Objection, form.\nQ: You can answer.\nA: No. I wasn't using my phone at all. It was in the cupholder.\nQ: How had you slept the night before?\nA: Fine. I'd had a full night's sleep, I wasn't tired at all.\nQ: When did you first see Ms. Darrow's car?\nA: Only at the last second. She just shot out in front of me.\nQ: What part of your truck struck her car?\nA: My front end hit her driver's side door.\nQ: Were you hurt?\nA: Bruised ribs from the seatbelt. Nothing major.\nQ: Did the police come to the scene?\nA: Yes, an Officer Nunley. I gave him a statement right there.\nQ: Were you issued a citation?\nA: No.\n",
+  "transcript2": "IN THE COURT OF COMMON PLEAS OF LINDENWOOD COUNTY\nCELESTE DARROW, Plaintiff, v. NOLAN JAMES PETRAKIS, Defendant.\nCase No. CV-2024-11953\nCONTINUED DEPOSITION OF NOLAN JAMES PETRAKIS\nTaken August 5, 2025\nAppearances: Marisa Vargas, Esq., for Plaintiff; Daniel Luttrell, Esq., for Defendant\nEXAMINATION BY MS. VARGAS\n\nQ: Mr. Petrakis, you recall testifying in this case back in February?\nA: Yes.\nQ: Are you still working at Corliss?\nA: Yes, still in maintenance.\nQ: Let's start with the morning of October 8th. About what time did the collision happen?\nA: It was about a quarter to nine in the morning.\nQ: Where were you coming from?\nA: The plant. I was heading home after working a double, sixteen hours, overnight.\nQ: Which way were you headed on Fairmount?\nA: Westbound.\nQ: As you came up on 9th Street, what was your signal showing?\nMR. LUTTRELL: Objection, form.\nQ: Go ahead.\nA: It had just turned yellow when I entered the intersection.\nQ: How fast were you traveling at that point?\nA: I was doing around 33 miles an hour.\nQ: In the minute before the crash, did you interact with your phone in any way?\nA: I glanced down at my phone to change the song right before. Just for a second.\nQ: Where was the phone?\nA: In the cupholder, plugged into the truck.\nQ: What did you see of the other car before impact?\nA: Just a flash of red. She came out right in front of me.\nQ: How long did it take the police to arrive?\nA: They got there about ten minutes later.\nQ: What injuries did you have?\nA: Bruised ribs, from the belt.\nQ: Did you get a ticket?\nA: No ticket.\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "Green. I'm positive it was green.",
+      "t2": "It had just turned yellow when I entered the intersection",
+      "why": "He first swore his light was green, then testified it had just turned yellow when he entered the intersection."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "No. I wasn't using my phone at all",
+      "t2": "I glanced down at my phone to change the song right before",
+      "why": "He first denied using his phone at all, then admitted looking down at it to change a song just before the crash."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "The sun was low, right in front of me, coming straight down Fairmount",
+      "t2": "It was about a quarter to nine in the morning",
+      "why": "He was driving west at about 8:45 a.m.; in the morning the sun is in the eastern sky behind a westbound driver, so it could not have been low and straight ahead of him."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I'd had a full night's sleep, I wasn't tired at all",
+      "t2": "heading home after working a double, sixteen hours, overnight",
+      "why": "A driver coming off a sixteen-hour overnight double shift did not get a full night's sleep before the morning crash."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "About 30, 35 tops. The limit there is 35.",
+      "t2": "I was doing around 33 miles an hour",
+      "why": "33 mph falls inside his earlier 30-to-35 estimate."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "About ten minutes. I'd just stopped for gas",
+      "t2": "They got there about ten minutes later",
+      "why": "The two 'ten minutes' describe different intervals (his driving time before the crash vs. police response time), so nothing conflicts."
+    }
+  ]
+}

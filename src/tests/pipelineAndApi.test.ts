@@ -5,12 +5,20 @@ import { GET as healthGet } from '@/app/api/health/route';
 import { POST as parseFilePost } from '@/app/api/parse-file/route';
 import { SAMPLE_CASES, getSampleCaseById } from '@/data/sampleCases';
 import { runVerificationPipeline } from '@/engine/pipeline';
-import type { AnalysisReport, HealthResponse, ParsedFileResponse } from '@/engine/types';
+import type {
+  AdjudicationRuleId,
+  AnalysisReport,
+  AnalyzedFinding,
+  HealthResponse,
+  ParsedFileResponse,
+} from '@/engine/types';
+import { runAnalysis } from '@/server/analyze';
 import {
   DEFENSE_RECONCILER_JSON_SCHEMA,
   EXTRACTION_JSON_SCHEMA,
 } from '@/server/llmExtractor';
-import { findReplayFixture } from '@/server/replayFixtures';
+import { RECORDED_EXAMPLES } from '@/server/recordedExamples';
+import { findReplayFixture, transcriptPairFingerprint } from '@/server/replayFixtures';
 
 const ORIGINAL_OPENAI_KEY = process.env.OPENAI_API_KEY;
 const ORIGINAL_ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
@@ -28,22 +36,23 @@ afterEach(() => {
   }
 });
 
-function runCaseReplay(caseId: string): AnalysisReport {
+/** Opens a built-in example the way the app does: replaying its recorded model run. */
+async function runCaseReplay(caseId: string, enableDefenseReconciler = true): Promise<AnalysisReport> {
   const sample = getSampleCaseById(caseId);
   if (!sample) {
     throw new Error(`Sample case not found: ${caseId}`);
   }
-  const replay = findReplayFixture(sample.transcript1, sample.transcript2);
-  if (!replay) {
-    throw new Error(`Replay fixture not matched for: ${caseId}`);
-  }
-  return runVerificationPipeline({
+  const report = await runAnalysis({
     transcript1: sample.transcript1,
     transcript2: sample.transcript2,
-    candidates: replay.candidates,
-    executionMode: 'deterministic_replay',
-    modelUsed: 'deterministic-replay-v2',
+    mode: 'replay',
+    provider: 'auto',
+    enableDefenseReconciler,
   });
+  if (report.audit.executionMode !== 'deterministic_replay') {
+    throw new Error(`No recording replayed for: ${caseId}`);
+  }
+  return report;
 }
 
 function collectObjectKeysDeep(node: unknown, keys: string[] = []): string[] {
@@ -79,105 +88,355 @@ function assertAdditionalPropertiesFalseDeep(node: unknown): void {
     }
   }
 }
+function findingById(report: AnalysisReport, id: string): AnalyzedFinding {
+  const f = report.allFindings.find((x) => x.id === id);
+  if (!f) throw new Error(`Finding not found: ${id}`);
+  return f;
+}
 
-describe('End-to-End Verification Pipeline — All 5 Legal Benchmark Cases', () => {
-  it('Case 1 (State v. Webb): 2 Direct + 3 Inferential + 2 Suppressed + bedtime override', () => {
-    const report = runCaseReplay('state-v-webb');
+type Strength = AnalyzedFinding['confidence']['impeachmentStrength'];
+
+/** `strength` may list several values where a litigator would accept either. */
+function expectOutcome(
+  report: AnalysisReport,
+  id: string,
+  finalType: AnalyzedFinding['finalType'],
+  ruleId: AdjudicationRuleId,
+  strength?: Strength | Strength[],
+): AnalyzedFinding {
+  const f = findingById(report, id);
+  expect(f.finalType, `${id} type (${f.classification.reason})`).toBe(finalType);
+  expect(f.classification.ruleId, `${id} rule`).toBe(ruleId);
+  if (strength) {
+    expect([strength].flat(), `${id} strength (${f.confidence.finalScore})`).toContain(f.confidence.impeachmentStrength);
+  }
+  return f;
+}
+
+/** Active list: by finalScore, then DIRECT before INFERENTIAL, then rawTotal, then id. */
+function expectRankedActive(findings: AnalyzedFinding[]): void {
+  for (let i = 1; i < findings.length; i++) {
+    const a = findings[i - 1].confidence;
+    const b = findings[i].confidence;
+    expect(a.finalScore).toBeGreaterThanOrEqual(b.finalScore);
+    if (a.finalScore === b.finalScore && findings[i - 1].finalType === findings[i].finalType) {
+      expect(a.rawTotal).toBeGreaterThanOrEqual(b.rawTotal);
+    }
+  }
+}
+
+describe('The built-in examples replay a recorded model run', () => {
+  it('every sample case has a recording made from its current transcripts, ids `<case>-<n>`, one review entry per finding', () => {
+    expect(Object.keys(RECORDED_EXAMPLES).sort()).toEqual(SAMPLE_CASES.map((c) => c.id).sort());
+    for (const sample of SAMPLE_CASES) {
+      const rec = RECORDED_EXAMPLES[sample.id];
+      // An edited sample transcript must be re-recorded (eval/record-examples.ts), not replayed.
+      expect(rec.transcriptFingerprint, sample.id).toBe(transcriptPairFingerprint(sample.transcript1, sample.transcript2));
+      expect(rec.model.length, sample.id).toBeGreaterThan(0);
+      expect(Number.isNaN(Date.parse(rec.recordedAt)), sample.id).toBe(false);
+
+      const ids = rec.candidates.map((c) => c.id);
+      const prefix = ids[0].replace(/-1$/, '');
+      expect(ids, sample.id).toEqual(ids.map((_, i) => `${prefix}-${i + 1}`));
+      expect(rec.rebuttals.map((r) => r.candidateId), sample.id).toEqual(ids);
+    }
+  });
+
+  it('replay reports the recorded model and applies its opposing-counsel review exactly as a live run does', async () => {
+    for (const sample of SAMPLE_CASES) {
+      const rec = RECORDED_EXAMPLES[sample.id];
+      const report = await runCaseReplay(sample.id);
+      expect(report.audit.providerUsed).toBe('replay');
+      expect(report.audit.modelUsed).toBe(rec.model);
+      expect(report.audit.defenseReconcilerUsed).toBe(true);
+
+      const withoutReview = await runCaseReplay(sample.id, false);
+      expect(withoutReview.audit.defenseReconcilerUsed).toBe(false);
+
+      for (const f of report.allFindings) {
+        const rebuttal = rec.rebuttals.find((r) => r.candidateId === f.id)!;
+        expect(f.defenseRebuttal, f.id).toEqual(rebuttal);
+        const defenseLines = f.confidence.adjustments.filter((a) => a.key === 'defense');
+        const other = findingById(withoutReview, f.id);
+        if (f.finalType !== 'FALSE_POSITIVE' && rebuttal.reconcilable) {
+          expect(defenseLines, f.id).toHaveLength(1);
+          // Either it costs points, or the record refutes it and it costs nothing.
+          expect(defenseLines[0].points === 0 ? "Opposing counsel's explanation doesn't fit the record" : 'Opposing counsel has a plausible explanation').toBe(defenseLines[0].label);
+          expect(f.confidence.rawTotal, f.id).toBe(other.confidence.rawTotal + defenseLines[0].points);
+        } else {
+          expect(defenseLines, f.id).toEqual([]);
+          expect(f.confidence.rawTotal, f.id).toBe(other.confidence.rawTotal);
+        }
+        expect(other.confidence.adjustments.some((a) => a.key === 'defense'), f.id).toBe(false);
+      }
+    }
+  });
+
+  it('invalidates the replay fingerprint when a single character is edited', () => {
+    const webb = getSampleCaseById('state-v-webb')!;
+    expect(findReplayFixture(webb.transcript1, webb.transcript2)?.caseId).toBe('state-v-webb');
+    expect(findReplayFixture(`${webb.transcript1} edited`, webb.transcript2)).toBeNull();
+  });
+});
+
+describe('End-to-end pipeline on the five recorded examples, judged as a litigator would', () => {
+  it('Case 1 (State v. Webb): 2 direct + 1 inferential, 3 dismissed; the bedtime estimates are the one override', async () => {
+    const report = await runCaseReplay('state-v-webb');
 
     expect(report.audit.directCount).toBe(2);
-    expect(report.audit.inferentialCount).toBe(3);
-    expect(report.audit.activeCount).toBe(5);
-    expect(report.audit.suppressedCount).toBe(2);
-    expect(report.audit.deterministicOverrideCount).toBeGreaterThanOrEqual(1);
+    expect(report.audit.inferentialCount).toBe(1);
+    expect(report.audit.activeCount).toBe(3);
+    expect(report.audit.suppressedCount).toBe(3);
+    expect(report.audit.deterministicOverrideCount).toBe(1);
     expect(report.audit.elapsedBetweenDepositions).toBe('6 months apart');
 
-    const bedtime = report.activeFindings.find((f) => f.id === 'webb-4')!;
+    // "I was at home all evening" vs "I think I went out briefly to get some groceries":
+    // the alibi break. The later answer is hedged ("I think") and opposing counsel argues
+    // "all evening" allowed an errand, so MEDIUM is fair; HIGH would be too.
+    expectOutcome(report, 'webb-1', 'DIRECT', 'DIR-CONFIRMED', ['HIGH', 'MEDIUM']);
+    // "I ordered pizza around 7pm" vs "I might have done both": pizza AND groceries
+    expectOutcome(report, 'webb-2', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+    // "No, I was alone" (did you speak to anyone?) vs "We waved or something in the parking
+    // lot" (did anyone see you?): a wave is not speaking, and alone is not unseen.
+    expectOutcome(report, 'webb-3', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+    // "Around 10, maybe 10:30" vs "Midnight maybe": two estimates, the model's DIRECT is overridden
+    const bedtime = expectOutcome(report, 'webb-4', 'INFERENTIAL', 'INF-BOTH-ESTIMATES', 'LOW');
     expect(bedtime.llmCandidateType).toBe('DIRECT');
-    expect(bedtime.finalType).toBe('INFERENTIAL');
     expect(bedtime.overridden).toBe(true);
-    expect(bedtime.classification.ruleId).toBe('INF-TEMPORAL-ESTIMATE');
+    // "I don't even know where that is" (the warehouse) vs "I've driven through that part of
+    // town" (the area): borderline, but knowing the neighbourhood is not knowing the building.
+    expectOutcome(report, 'webb-5', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+    // "I'd never heard of him before this whole thing started" vs "I knew of him": the
+    // question moved from "met" to "know", but the absolute first answer covers both.
+    // Opposing counsel's point (the later answer has no date) keeps it from certain.
+    const cho = expectOutcome(report, 'webb-6', 'DIRECT', 'DIR-CONFIRMED', ['HIGH', 'MEDIUM']);
+    expect(cho.scopeAlignment.scopeShiftKind).toBe('modality');
 
     for (const f of report.allFindings) {
       expect(f.t1Grounding.groundingScore).toBe(1.0);
       expect(f.t2Grounding.groundingScore).toBe(1.0);
+      expect(f.t1Grounding.citation).toMatch(/^lines? \d+/);
     }
+    expectRankedActive(report.activeFindings);
   });
 
-  it('Case 2 (Apex Corp. v. Vance): 3 Active (2 Direct + 1 Inferential) + 4 Suppressed tolerance FPs', () => {
-    const report = runCaseReplay('apex-v-vance');
+  it('Case 2 (Apex v. Vance): the NDA denial is direct; 4 close figures dismissed as normal estimating', async () => {
+    const report = await runCaseReplay('apex-v-vance');
+
+    expect(report.audit.totalCandidatesExtracted).toBe(7);
+    // Counts are not asserted: vance-5 and vance-6 are disputed (see the tests below).
+
+    // "around 8:00 AM" vs "8:05 AM"; "roughly $50,000" vs "$48,500"; "three weeks" vs "21 days";
+    // "maybe a dozen emails at most" vs "11 emails". The model dismissed each itself and the
+    // figure check agrees.
+    for (const id of ['vance-1', 'vance-2', 'vance-3', 'vance-4']) {
+      const f = expectOutcome(report, id, 'FALSE_POSITIVE', 'FP-WITHIN-ESTIMATE');
+      expect(f.confidence.finalScore).toBeLessThanOrEqual(25);
+      expect(f.classification.suppressionCategory).toBe('Normal approximation');
+    }
+    // "I never signed any non-disclosure agreement with Meridian" vs "I signed the mutual
+    // confidentiality agreement with Meridian on June 2nd"
+    expectOutcome(report, 'vance-7', 'DIRECT', 'DIR-CONFIRMED', 'HIGH');
+    // "The total payment was roughly $50,000" vs "we wired $185,000 to Meridian Partners in
+    // June": the model read it as INFERENTIAL ("the wire was covered by the same June
+    // authorization"), but both answers give the June total to Meridian and no estimate of
+    // $50,000 reaches $185,000, so it is DIRECT, as the case's own description says.
+    expectOutcome(report, 'vance-5', 'DIRECT', 'DIR-SAME-QUESTION-FIGURES', 'HIGH');
+    expectRankedActive(report.activeFindings);
+  });
+
+  // Regression. vance-5: "The total payment was roughly $50,000 for preliminary market
+  // research" vs "The ledger shows we wired $185,000 to Meridian Partners in June". Same
+  // payee, same month, 3.7 times the figure: the headline impeachment in this case. It used
+  // to score 53 (LOW): -6 for "roughly" as hedging and -8 for an "imprecise estimate"
+  // argument, although the figure check had already found $185,000 far outside any
+  // estimate of $50,000. "Roughly" can't excuse a $135,000 gap. Opposing counsel's "authorized,
+  // not paid" argument no longer costs points either: both questions ask for the June total
+  // to Meridian, the ledger already counts them as the same question, and the answer itself
+  // says "total payment".
+  it('vance-5 ("roughly $50,000" vs "$185,000" to Meridian in June) is not a weak finding', async () => {
+    const report = await runCaseReplay('apex-v-vance');
+    const f = findingById(report, 'vance-5');
+    expect(f.confidence.impeachmentStrength).not.toBe('LOW');
+    expect(f.confidence.adjustments.some((a) => a.key === 'hedging')).toBe(false);
+  });
+
+  // DISAGREEMENT WITH CURRENT OUTCOME (left failing on purpose).
+  // vance-6: "I left the office at 5:00 PM sharp and drove straight home" (when did you
+  // leave?) vs "I badged into the Floor 4 server room at 7:15 PM to pull the backup drives"
+  // (your movements after business hours?). Not impossible, since he could have gone back,
+  // but the first account presents the evening as over at 5:00 and omits a return to pull
+  // backup drives in a data-exfiltration case. That is an inferential conflict (an
+  // undisclosed return) a litigator would use. The model labelled it FALSE_POSITIVE
+  // (NON_EXCLUSIVE_ADDITION) and the adjudicator accepts a model dismissal unless figures
+  // disagree, so it is shown as "Raising it would likely cost you credibility".
+  it.fails('vance-6 ("left at 5:00 PM sharp and drove straight home" vs "badged into the server room at 7:15 PM") is kept, not dismissed', async () => {
+    const report = await runCaseReplay('apex-v-vance');
+    expect(findingById(report, 'vance-6').finalType).toBe('INFERENTIAL');
+  });
+
+  it('Case 3 (Mercer v. St. Jude): 2 direct + 1 inferential; scope shift and added detail dismissed', async () => {
+    const report = await runCaseReplay('mercer-v-st-jude');
 
     expect(report.audit.activeCount).toBe(3);
     expect(report.audit.directCount).toBe(2);
     expect(report.audit.inferentialCount).toBe(1);
-    expect(report.audit.suppressedCount).toBe(4);
-    expect(report.audit.deterministicOverrideCount).toBeGreaterThanOrEqual(2);
+    expect(report.audit.suppressedCount).toBe(2);
 
-    for (const fp of report.suppressedFindings) {
-      expect(fp.classification.ruleId).toBe('FP-TOLERANCE-OVERLAP');
-      expect(fp.confidence.finalScore).toBeLessThanOrEqual(25);
-    }
+    // "I remained continuously inside Surgery Suite B from 2:00 PM to 4:30 PM without
+    // stepping out once" vs "I stepped down to the 3rd-floor nurses' station at 3:15 PM"
+    expectOutcome(report, 'mercer-1', 'DIRECT', 'DIR-CONFIRMED', 'HIGH');
+    // "I did not learn of any allergic reaction until after Monday morning rounds" vs
+    // "I ordered epinephrine Sunday evening after seeing the rash spreading": needs the
+    // medical fact that epinephrine for a spreading rash treats an allergic reaction, so
+    // INFERENTIAL is right. Its strength is disputed below.
+    expectOutcome(report, 'mercer-2', 'INFERENTIAL', 'INF-NEEDS-ASSUMPTION');
+    // "The patient's vitals were textbook from start to finish" vs "blood pressure dropped
+    // sharply for four minutes, which is why we paused the incision". Direct, but our word
+    // lists don't know that blood pressure is a vital sign, so no check confirms it.
+    expectOutcome(report, 'mercer-3', 'DIRECT', 'DIR-AS-READ', ['HIGH', 'MEDIUM']);
+    // "I never approved off-label dosing protocols at St. Jude" vs "In my private clinic
+    // consultations, I occasionally adjusted protocols": different places, both can be true.
+    expectOutcome(report, 'mercer-4', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+    // "antibiotics" vs "500mg amoxicillin twice daily"
+    expectOutcome(report, 'mercer-5', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+    expect(report.suppressedFindings.map((f) => f.id).sort()).toEqual(['mercer-4', 'mercer-5']);
+    expectRankedActive(report.activeFindings);
   });
 
-  it('Case 3 (Mercer v. St. Jude Medical): 4 Active (2 Direct + 2 Inferential) + 1 Suppressed', () => {
-    const report = runCaseReplay('mercer-v-st-jude');
-
-    expect(report.audit.activeCount).toBe(4);
-    expect(report.audit.directCount).toBe(2);
-    expect(report.audit.inferentialCount).toBe(2);
-    expect(report.audit.suppressedCount).toBe(1);
-    expect(report.suppressedFindings[0].id).toBe('mercer-5');
-    expect(report.suppressedFindings[0].overridden).toBe(true);
-    expect(report.suppressedFindings[0].classification.ruleId).toBe('FP-NON-EXCLUSIVE');
+  // DISAGREEMENT WITH CURRENT OUTCOME (left failing on purpose).
+  // mercer-2: "I did not learn of any allergic reaction until after Monday morning rounds"
+  // vs "I ordered epinephrine Sunday evening after seeing the rash spreading along her
+  // forearm". A physician who orders epinephrine for a spreading rash is treating an
+  // allergic reaction; with the pharmacy timestamp this is a strong chronology impeachment.
+  // It scores 59 (LOW, "corroborate it with documents"): inferential start 55, +12 for
+  // two confirmations, then -8 because opposing counsel argued he "may have treated a
+  // symptom before identifying its cause". The -8 applies to any reconcilable review,
+  // however thin, and here it decides the band.
+  it.fails('mercer-2 ("did not learn of any allergic reaction until after Monday" vs "ordered epinephrine Sunday evening") is not a weak finding', async () => {
+    const report = await runCaseReplay('mercer-v-st-jude');
+    expect(findingById(report, 'mercer-2').confidence.impeachmentStrength).not.toBe('LOW');
   });
 
-  it('Case 4 (In re Horizon Logistics — Clean Control): 0 Active contradictions + 3 Suppressed', () => {
-    const report = runCaseReplay('horizon-logistics-control');
+  it('Case 4 (In re Horizon Logistics, clean control): nothing to impeach; all 5 dismissed', async () => {
+    const report = await runCaseReplay('horizon-logistics-control');
 
     expect(report.audit.activeCount).toBe(0);
     expect(report.audit.directCount).toBe(0);
     expect(report.audit.inferentialCount).toBe(0);
-    expect(report.audit.suppressedCount).toBe(3);
+    expect(report.audit.suppressedCount).toBe(5);
     expect(report.activeFindings).toEqual([]);
     expect(report.audit.averageActiveConfidence).toBeNull();
     expect(report.audit.elapsedBetweenDepositions).toBe('14 months apart');
 
-    for (const fp of report.suppressedFindings) {
-      expect(fp.overridden).toBe(true);
-      expect(fp.classification.ruleId).toBe('FP-TOLERANCE-OVERLAP');
+    // "around 2:00 PM" vs "2:10 PM"; "about $200" vs "$215"; "roughly 45 minutes" vs "40 minutes"
+    for (const id of ['horizon-1', 'horizon-2', 'horizon-3']) {
+      const f = expectOutcome(report, id, 'FALSE_POSITIVE', 'FP-WITHIN-ESTIMATE');
+      expect(f.classification.suppressionCategory).toBe('Normal approximation');
     }
+    // "Nobody ever asked me to change any figures on the bill of lading" vs "no one at
+    // Horizon ever told me to alter the bill of lading": the same denial twice.
+    expectOutcome(report, 'horizon-4', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+    // "I don't recall the badge number" vs "I still don't remember his badge number"
+    expectOutcome(report, 'horizon-5', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
   });
 
-  it('Case 5 (Sterling Bank v. Morales — Courtroom Format): 3 Active + 1 Suppressed + P14:/P15: citations & isolated objections', () => {
-    const report = runCaseReplay('sterling-bank-morales');
+  it('Case 5 (Sterling Bank v. Morales, courtroom format): 3 direct, 2 dismissed, page:line citations, objections kept out', async () => {
+    const report = await runCaseReplay('sterling-bank-morales');
 
     expect(report.audit.activeCount).toBe(3);
-    expect(report.audit.directCount).toBe(2);
-    expect(report.audit.inferentialCount).toBe(1);
-    expect(report.audit.suppressedCount).toBe(1);
+    expect(report.audit.directCount).toBe(3);
+    expect(report.audit.suppressedCount).toBe(2);
     expect(report.transcript1.totalObjections).toBe(3);
     expect(report.transcript2.totalObjections).toBe(3);
 
+    // "around 3:00 PM" vs "at 3:08 PM"
+    expectOutcome(report, 'morales-1', 'FALSE_POSITIVE', 'FP-WITHIN-ESTIMATE');
+    // "I never authorized any wire transfer to Caymus Holdings" vs "I signed the authorization form"
+    expectOutcome(report, 'morales-2', 'DIRECT', 'DIR-CONFIRMED', 'HIGH');
+    // "No, never." (communicated with Victor Alvarez?) vs "several phone calls with Victor Alvarez"
+    expectOutcome(report, 'morales-3', 'DIRECT', 'DIR-CONFIRMED', 'HIGH');
+    // "I was in Chicago all day for a trade conference and never left Illinois" vs "I flew
+    // into Miami for an afternoon client meeting on April 5th": the alibi collapses.
+    expectOutcome(report, 'morales-4', 'DIRECT', 'DIR-CONFIRMED', 'HIGH');
+    // "Chief Financial Officer of Morales Logistics LLC" vs "Chief Financial Officer at that time"
+    expectOutcome(report, 'morales-5', 'FALSE_POSITIVE', 'FP-COMPATIBLE');
+
     for (const f of report.allFindings) {
-      expect(f.t1Grounding.citation).toMatch(/^P14:L\d+/);
-      expect(f.t2Grounding.citation).toMatch(/^P15:L\d+/);
+      expect(f.t1Grounding.citation).toMatch(/^14:\d+(–\d+)?$/);
+      expect(f.t2Grounding.citation).toMatch(/^15:\d+(–\d+)?$/);
       expect(f.t1Grounding.verifiedQuote).not.toMatch(/Objection/i);
       expect(f.t2Grounding.verifiedQuote).not.toMatch(/Objection/i);
     }
+    expectRankedActive(report.activeFindings);
   });
 
-  it('invalidates SHA-256 replay fingerprint immediately when a single character is edited', () => {
-    const webb = getSampleCaseById('state-v-webb')!;
-    expect(findReplayFixture(webb.transcript1, webb.transcript2)?.caseId).toBe(
-      'state-v-webb',
-    );
-    expect(
-      findReplayFixture(`${webb.transcript1} edited`, webb.transcript2),
-    ).toBeNull();
+  it('ranks tied scores by the uncapped total: a DIRECT clamped at 97 with more evidence comes first', () => {
+    const t1 = [
+      'Deposition of Alex Rivera — January 5, 2024',
+      'Q: Did you sign the non-disclosure agreement with Meridian?',
+      'A: No, never. I definitely never signed any non-disclosure agreement with Meridian.',
+      'Q: Did you ever wire money to Caymus Holdings?',
+      'A: No, never. I absolutely never authorized any wire to Caymus Holdings.',
+    ].join('\n');
+    const t2 = [
+      'Deposition of Alex Rivera — July 5, 2024',
+      'Q: Did you sign the non-disclosure agreement with Meridian?',
+      'A: Yes, I definitely, 100% signed the non-disclosure agreement with Meridian.',
+      'Q: Let us turn to the bank records from that spring.',
+      'A: Yes, I definitely authorized the wire to Caymus Holdings myself.',
+    ].join('\n');
+    const base = {
+      t1TurnId: null,
+      t2TurnId: null,
+      t1ContextQuestion: null,
+      t2ContextQuestion: null,
+      candidateType: 'DIRECT' as const,
+      contradictionMechanism: 'EXPLICIT_NEGATION' as const,
+      legalSignificance: 'Credibility.',
+      impeachmentScript: { commit: 'a', credit: 'b', confront: 'c' },
+    };
+    const report = runVerificationPipeline({
+      transcript1: t1,
+      transcript2: t2,
+      executionMode: 'deterministic_replay',
+      candidates: [
+        {
+          ...base,
+          id: 'a-wire',
+          topic: 'Wire to Caymus',
+          t1Quote: 'No, never. I absolutely never authorized any wire to Caymus Holdings.',
+          t2Quote: 'Yes, I definitely authorized the wire to Caymus Holdings myself.',
+          subjectEntity: 'Caymus Holdings',
+          inferenceChain: { premise1: 'Denied.', premise2: 'Admitted.', bridgingAssumption: null, conflictConclusion: 'Direct.' },
+        },
+        {
+          ...base,
+          id: 'z-nda',
+          topic: 'Meridian NDA',
+          t1Quote: 'No, never. I definitely never signed any non-disclosure agreement with Meridian.',
+          t2Quote: 'Yes, I definitely, 100% signed the non-disclosure agreement with Meridian.',
+          subjectEntity: 'Meridian',
+          inferenceChain: { premise1: 'Denied.', premise2: 'Admitted.', bridgingAssumption: null, conflictConclusion: 'Direct.' },
+        },
+      ],
+    });
+
+    const [first, second] = report.activeFindings;
+    // precondition: both capped at 97, different uncapped totals
+    expect(first.confidence.finalScore).toBe(97);
+    expect(second.confidence.finalScore).toBe(97);
+    expect(first.confidence.rawTotal).not.toBe(second.confidence.rawTotal);
+
+    expect(first.confidence.rawTotal).toBeGreaterThan(second.confidence.rawTotal);
+    // id order would have put 'a-wire' first; the larger uncapped total wins instead
+    expect(first.id).toBe('z-nda');
   });
 });
 
+
 describe('Next.js App Router API Route Handlers', () => {
-  it('GET /api/health returns 200 OK with engineVersion 2.0.0 and provider telemetry', async () => {
+  it('GET /api/health returns 200 OK with the engine version and provider telemetry', async () => {
     delete process.env.OPENAI_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
 
@@ -186,7 +445,7 @@ describe('Next.js App Router API Route Handlers', () => {
     const body = (await response.json()) as HealthResponse;
 
     expect(body.status).toBe('ok');
-    expect(body.engineVersion).toBe('2.0.0');
+    expect(body.engineVersion).toBe('1.0.0');
     expect(body.hasOpenAiKey).toBe(false);
     expect(body.hasAnthropicKey).toBe(false);
     expect(body.hasServerApiKey).toBe(false);
@@ -227,8 +486,10 @@ describe('Next.js App Router API Route Handlers', () => {
 
     expect(report.audit.executionMode).toBe('deterministic_replay');
     expect(report.audit.providerUsed).toBe('replay');
-    expect(report.audit.activeCount).toBe(5);
-    expect(report.audit.suppressedCount).toBe(2);
+    expect(report.audit.modelUsed).toBe(RECORDED_EXAMPLES['state-v-webb'].model);
+    expect(report.audit.defenseReconcilerUsed).toBe(true);
+    expect(report.audit.activeCount).toBe(3);
+    expect(report.audit.suppressedCount).toBe(3);
   });
 
   it('POST /api/analyze returns 400 VALIDATION_ERROR on short/empty transcripts and 400 INVALID_JSON on malformed JSON', async () => {

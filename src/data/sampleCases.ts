@@ -7,14 +7,14 @@ export const SAMPLE_CASES: SampleCase[] = [
     shortTitle: 'State v. Webb',
     witnessName: 'Marcus Webb',
     caseNumber: 'Case No. 23-CR-04182',
-    category: 'Criminal Alibi · Benchmark',
+    category: 'Criminal · alibi',
     description:
-      'Original criminal alibi benchmark comparing Marcus Webb’s March 14, 2023 and September 9, 2023 depositions across direct factual reversals, scope-shifted equivocation, hedged bedtime estimates, and non-exclusive additions.',
+      'An alibi witness deposed twice, six months apart. Includes flat reversals, conflicts that depend on an assumption, and changes that turn out to be harmless.',
     expectedHighlights: [
       '2 Direct contradictions (Daniel Cho knowledge, leaving home for groceries)',
-      '3 Inferential findings (Hargrove St scope shift, bedtime estimate override, neighbor Tom)',
-      '2 Suppressed false positives (pizza + groceries non-exclusive, consistent face-to-face denial)',
-      'Stage 3 overrides LLM bedtime DIRECT misclassification to INFERENTIAL',
+      '1 Inferential finding (bedtime estimate override)',
+      '3 Suppressed false positives (pizza + groceries non-exclusive, a parking-lot wave is not speaking to anyone, Hargrove St area vs the warehouse itself)',
+      'The model called the bedtime estimates DIRECT; the rules make them INFERENTIAL because both are estimates',
     ],
     transcript1: `Deposition of Marcus Webb — March 14, 2023
 
@@ -61,14 +61,14 @@ A: I knew of him. We had mutual friends. I don't think I'd met him face to face.
     shortTitle: 'Apex Corp. v. Vance',
     witnessName: 'Julian Vance',
     caseNumber: 'Case No. 24-CV-01944',
-    category: 'Corporate Fraud · Tolerance Stress Test',
+    category: 'Corporate fraud',
     description:
-      'Financial and temporal tolerance stress test contrasting harmless approximations (clock time, ±15% currency, unit equivalence, counts) against material financial misrepresentation, physical alibi conflict, and absolutist NDA negation.',
+      'An executive’s account of payments, emails and timing. Several close-but-not-exact figures should be dismissed; a denied NDA and a misstated payment should not.',
     expectedHighlights: [
       '4 Suppressed tolerance false positives (around 8:00 AM vs 8:05 AM, roughly $50k vs $48.5k, 3 weeks vs 21 days, dozen vs 11)',
       '2 Direct contradictions ($50,000 vs $185,000 wire, absolutist NDA denial vs June 2nd signing)',
-      '1 Inferential physical impossibility (left office 5:00 PM sharp vs badged server room 7:15 PM)',
-      'Stage 3 overrides LLM false-alarm DIRECT & INFERENTIAL tags on tolerant approximations',
+      'Known disagreement: the model dismisses "left the office at 5:00 PM sharp" vs "badged into the server room at 7:15 PM" as compatible; a litigator would still raise the undisclosed return',
+      'The model dismisses all four approximations itself; the tolerance check confirms each one',
     ],
     transcript1: `Apex Corp. v. Vance — Deposition of Julian Vance — February 10, 2024
 
@@ -121,14 +121,13 @@ A: I signed the mutual confidentiality agreement with Meridian on June 2nd.`,
     shortTitle: 'Mercer v. St. Jude',
     witnessName: 'Dr. Aris Thorne',
     caseNumber: 'Case No. 24-ML-00719',
-    category: 'Medical Malpractice · Inferential & Chronology',
+    category: 'Medical malpractice',
     description:
-      'Complex medical malpractice testimony testing simultaneous physical location impossibility, chronological inversion, impeachment by omission, role-capacity scope shifts, and compatible clinical specification.',
+      'A surgeon’s account of an operation and its aftermath: where he was, what he knew and when, and what he left out the first time.',
     expectedHighlights: [
-      'Impeachment by omission (textbook vitals vs 4-minute blood pressure drop pausing incision)',
-      'Chronology inversion (learned after Monday morning rounds vs ordered epinephrine Sunday evening)',
-      'Simultaneous physical location impossibility (Surgery Suite B 2:00–4:30 PM vs 3rd-floor nurses’ station at 3:15 PM)',
-      'Role/capacity scope shift (department chair vs private clinic) + compatible antibiotic refinement FP',
+      '2 Direct contradictions (in Surgery Suite B 2:00–4:30 PM without stepping out vs the nurses’ station at 3:15 PM; textbook vitals vs a 4-minute blood pressure drop)',
+      '1 Inferential finding (learned of the reaction after Monday rounds vs ordered epinephrine Sunday evening: needs the fact that epinephrine treats an allergic reaction)',
+      '2 Suppressed false positives (St. Jude approvals vs private-clinic adjustments, antibiotics vs 500mg amoxicillin)',
     ],
     transcript1: `Mercer v. St. Jude Medical — Deposition of Dr. Aris Thorne — January 18, 2024
 
@@ -169,14 +168,14 @@ A: I prescribed 500mg amoxicillin twice daily post-op.`,
     shortTitle: 'In re Horizon Logistics',
     witnessName: 'Elena Rostova',
     caseNumber: 'Case No. 23-BK-08810',
-    category: 'Control Witness · Zero Contradictions',
+    category: 'Consistent witness (control)',
     description:
-      'Clean negative-control deposition taken 14 months apart where a truthful witness gives minor harmless time, currency, and duration approximations. Demonstrates deterministic false-positive suppression yielding 0 active contradictions.',
+      'A truthful witness deposed 14 months apart. Small differences in times and amounts should all be dismissed, leaving no contradictions.',
     expectedHighlights: [
       '0 Active contradictions — consistent control witness across 14 months',
       'Suppresses harmless clock approximation (around 2:00 PM vs 2:10 PM)',
       'Suppresses ±15% currency & duration approximations (about $200 vs $215, roughly 45 min vs 40 min)',
-      'Validates honest memory fade without penalizing truthful witnesses',
+      'Suppresses a repeated denial (bill of lading) and an unchanged "don\'t remember" (badge number)',
     ],
     transcript1: `In re Horizon Logistics — Deposition of Elena Rostova — April 3, 2023
 
@@ -217,14 +216,14 @@ A: Honestly, over a year later I still don't remember his badge number, just tha
     shortTitle: 'Sterling Bank v. Morales',
     witnessName: 'Carlos Morales',
     caseNumber: 'Case No. 23-CV-05512',
-    category: 'Banking Fraud · Courtroom Reporter Format',
+    category: 'Banking fraud · court-reporter transcript',
     description:
-      'Certified stenographer courtroom transcript with Page 14 / Page 15 headers, left-margin line numbers 1–25, BY MS. PATEL:, THE WITNESS:, Exhibit 7, and attorney objections cleanly isolated from witness answers.',
+      'A certified court-reporter transcript with page and line numbers and objections, cited by page:line.',
     expectedHighlights: [
-      'Formal Page:Line citation extraction (P14:L11–L12, P15:L11–L12)',
+      'Page:line citations (14:11–12, 15:11–12)',
       'Attorney objections (MR. CHEN: Objection...) stripped from witness answer spans',
-      '2 Direct contradictions (Exhibit 7 wire authorization, Victor Alvarez contact)',
-      '1 Inferential alibi conflict (Chicago all day vs Miami meeting) + 1 FP (around 3:00 PM vs 3:08 PM)',
+      '3 Direct contradictions (Exhibit 7 wire authorization, Victor Alvarez contact, Chicago all day vs Miami that afternoon)',
+      '2 Suppressed false positives (around 3:00 PM vs 3:08 PM, CFO title restated)',
     ],
     transcript1: `Sterling Bank v. Morales — Deposition of Carlos Morales — May 12, 2023
 

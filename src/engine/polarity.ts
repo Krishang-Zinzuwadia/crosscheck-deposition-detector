@@ -4,6 +4,11 @@ interface AntonymCluster {
   readonly domain: string;
   readonly sideA: readonly string[];
   readonly sideB: readonly string[];
+  /**
+   * Only count a pair when both sides name the same act ("never signed" / "signed"),
+   * so "I refused to discuss it" is not the opposite of "I paid the invoice".
+   */
+  readonly sameActOnly?: boolean;
 }
 
 interface ClausePolarityInfo {
@@ -232,15 +237,14 @@ const ANTONYM_CLUSTERS: readonly AntonymCluster[] = [
     ],
   },
   {
+    domain: 'Uneventful/Event',
+    sideA: ['none whatsoever', 'completely normal', 'nothing unusual', 'no complications', 'no issues', 'no incident'],
+    sideB: ['dropped sharply', 'adverse reaction', 'allergic reaction', 'complication', 'emergency'],
+  },
+  {
     domain: 'Action/Authorization',
+    sameActOnly: true,
     sideA: [
-      'none whatsoever',
-      'vitals were textbook',
-      'completely normal',
-      'nothing unusual',
-      'no complications',
-      'no issues',
-      'no incident',
       'never signed',
       "didn't sign",
       'did not sign',
@@ -268,13 +272,6 @@ const ANTONYM_CLUSTERS: readonly AntonymCluster[] = [
       'rejected',
     ],
     sideB: [
-      'dropped sharply',
-      'adverse reaction',
-      'allergic reaction',
-      'complication',
-      'emergency',
-      'epinephrine',
-      'rash',
       'signed',
       'executed',
       'approved',
@@ -299,6 +296,24 @@ const ANTONYM_CLUSTERS: readonly AntonymCluster[] = [
     ],
   },
 ];
+
+const IRREGULAR_PAST: Readonly<Record<string, string>> = { paid: 'pay', sent: 'send' };
+const REFUSALS = new Set(['refused', 'declined', 'rejected']);
+
+/** "never signed" -> "sign", "didn't approve" -> "approv", "paid" -> "pay". */
+function actStem(term: string): string {
+  const verb = term.replace(/^(?:never|didn't|did not|don't|do not)\s+/i, '').trim().toLowerCase();
+  return (IRREGULAR_PAST[verb] ?? verb).replace(/ed$/, '').replace(/e$/, '');
+}
+
+/** Does the denial ("never signed", or "refused to sign") name the act the other side affirms? */
+function sameAct(denial: string, affirmation: string, denialQuote: string): boolean {
+  const affirmed = actStem(affirmation);
+  if (REFUSALS.has(denial)) {
+    return new RegExp(`\\b${affirmed}`, 'i').test(denialQuote);
+  }
+  return actStem(denial) === affirmed;
+}
 
 function normalizeApostrophes(text: string): string {
   return text.replace(/[’‘`]/g, "'");
@@ -486,18 +501,14 @@ export function analyzePolarity(quote1: string, quote2: string): PolarityAnalysi
     const q2A = extractActiveAntonymTerms(q2Info.clauses, cluster.sideA);
     const q2B = extractActiveAntonymTerms(q2Info.clauses, cluster.sideB);
 
-    if (q1A.length > 0 && q2B.length > 0) {
-      matchedAntonymPairs.push({
-        domain: cluster.domain,
-        term1: q1A[0],
-        term2: q2B[0],
-      });
-    } else if (q1B.length > 0 && q2A.length > 0) {
-      matchedAntonymPairs.push({
-        domain: cluster.domain,
-        term1: q1B[0],
-        term2: q2A[0],
-      });
+    // Side A is the denial or "nothing happened" side; find the first pairing that counts.
+    const fits = (denial: string, affirmation: string, denialQuote: string) =>
+      !cluster.sameActOnly || sameAct(denial, affirmation, denialQuote);
+    const forward = q1A.flatMap((a) => q2B.filter((b) => fits(a, b, quote1 ?? '')).map((b) => [a, b] as const));
+    const backward = q1B.flatMap((b) => q2A.filter((a) => fits(a, b, quote2 ?? '')).map((a) => [b, a] as const));
+    const pair = forward[0] ?? backward[0];
+    if (pair) {
+      matchedAntonymPairs.push({ domain: cluster.domain, term1: pair[0], term2: pair[1] });
     }
   }
 

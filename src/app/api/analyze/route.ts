@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
 import { AnalyzeRequestSchema, type AnalysisReport } from '@/engine/types';
 import { parseTranscript } from '@/engine/parser';
-import { runVerificationPipeline } from '@/engine/pipeline';
-import { extractLocalHeuristicCandidates } from '@/engine/localFallback';
-import { findReplayFixture } from '@/server/replayFixtures';
-import { extractWithLlm, LlmExtractorError } from '@/server/llmExtractor';
+import { LlmExtractorError } from '@/server/llmExtractor';
+import { runAnalysis } from '@/server/analyze';
 
 export const runtime = 'nodejs';
 
@@ -50,148 +48,45 @@ export async function POST(request: Request): Promise<NextResponse> {
   const openAiKey = headerOpenAiKey || process.env.OPENAI_API_KEY?.trim() || undefined;
   const anthropicKey = headerAnthropicKey || process.env.ANTHROPIC_API_KEY?.trim() || undefined;
 
-  const hasOpenAi = Boolean(openAiKey);
-  const hasAnthropic = Boolean(anthropicKey);
-  const hasAnyLiveKey =
-    provider === 'openai'
-      ? hasOpenAi
-      : provider === 'anthropic'
-        ? hasAnthropic
-        : hasOpenAi || hasAnthropic;
-
   // Stage 1: Deterministic transcript parsing (zero LLM)
   const parsedTranscript1 = parseTranscript(transcript1, 'Deposition 1');
   const parsedTranscript2 = parseTranscript(transcript2, 'Deposition 2');
 
-  // Mode resolution:
-  // 1. Explicit 'local' -> deterministic local heuristic extraction
-  // 2. Explicit 'replay' -> matched benchmark fixture (or fallback to local heuristic)
-  // 3. Explicit 'live' -> requires an API key for the requested provider
-  // 4. 'auto' -> live LLM if API key available; else replay fixture if matched; else local heuristic
+  // Mode resolution (auto / live / replay / local) lives in runAnalysis, shared with the eval harness.
   try {
-    if (mode === 'local') {
-      const candidates = extractLocalHeuristicCandidates(parsedTranscript1, parsedTranscript2);
-      const report: AnalysisReport = runVerificationPipeline({
-        transcript1,
-        transcript2,
-        parsedTranscript1,
-        parsedTranscript2,
-        candidates,
-        executionMode: 'local_heuristic',
-        providerUsed: 'local',
-        modelUsed: null,
-        defenseReconcilerUsed: false,
-        startedAtMs,
-      });
-      return NextResponse.json(report);
-    }
-
-    if (mode === 'replay') {
-      const replay = findReplayFixture(transcript1, transcript2);
-      if (replay) {
-        const report: AnalysisReport = runVerificationPipeline({
-          transcript1,
-          transcript2,
-          parsedTranscript1,
-          parsedTranscript2,
-          candidates: replay.candidates,
-          executionMode: 'deterministic_replay',
-          providerUsed: 'replay',
-          modelUsed: 'deterministic-replay-v2',
-          defenseReconcilerUsed: false,
-          startedAtMs,
-        });
-        return NextResponse.json(report);
-      }
-
-      const candidates = extractLocalHeuristicCandidates(parsedTranscript1, parsedTranscript2);
-      const report: AnalysisReport = runVerificationPipeline({
-        transcript1,
-        transcript2,
-        parsedTranscript1,
-        parsedTranscript2,
-        candidates,
-        executionMode: 'local_heuristic',
-        providerUsed: 'local',
-        modelUsed: null,
-        defenseReconcilerUsed: false,
-        startedAtMs,
-      });
-      return NextResponse.json(report);
-    }
-
-    if (mode === 'live' || (mode === 'auto' && hasAnyLiveKey)) {
-      const llmResult = await extractWithLlm({
-        transcript1: parsedTranscript1,
-        transcript2: parsedTranscript2,
-        provider,
-        openAiApiKey: openAiKey,
-        anthropicApiKey: anthropicKey,
-        model,
-        enableDefenseReconciler,
-      });
-
-      const executionMode =
-        llmResult.providerUsed === 'openai' ? 'live_openai' : 'live_claude';
-
-      const report: AnalysisReport = runVerificationPipeline({
-        transcript1,
-        transcript2,
-        parsedTranscript1,
-        parsedTranscript2,
-        candidates: llmResult.candidates,
-        defenseRebuttals: llmResult.rebuttals,
-        executionMode,
-        providerUsed: llmResult.providerUsed,
-        modelUsed: llmResult.modelUsed,
-        defenseReconcilerUsed: llmResult.defenseReconcilerUsed,
-        startedAtMs,
-      });
-      return NextResponse.json(report);
-    }
-
-    // Auto mode with zero API keys configured -> deterministic replay if benchmark match, else local heuristic
-    const replay = findReplayFixture(transcript1, transcript2);
-    if (replay) {
-      const report: AnalysisReport = runVerificationPipeline({
-        transcript1,
-        transcript2,
-        parsedTranscript1,
-        parsedTranscript2,
-        candidates: replay.candidates,
-        executionMode: 'deterministic_replay',
-        providerUsed: 'replay',
-        modelUsed: 'deterministic-replay-v2',
-        defenseReconcilerUsed: false,
-        startedAtMs,
-      });
-      return NextResponse.json(report);
-    }
-
-    const candidates = extractLocalHeuristicCandidates(parsedTranscript1, parsedTranscript2);
-    const report: AnalysisReport = runVerificationPipeline({
+    const report: AnalysisReport = await runAnalysis({
       transcript1,
       transcript2,
+      mode,
+      provider,
+      enableDefenseReconciler,
+      model,
+      openAiKey,
+      anthropicKey,
       parsedTranscript1,
       parsedTranscript2,
-      candidates,
-      executionMode: 'local_heuristic',
-      providerUsed: 'local',
-      modelUsed: null,
-      defenseReconcilerUsed: false,
       startedAtMs,
+      // Fires when the browser cancels or goes away, which stops the model call (and its billing).
+      signal: request.signal,
     });
     return NextResponse.json(report);
   } catch (error) {
+    // Cancelled by the client: nobody is waiting for a body, and it is not a failure,
+    // so end quietly (499, "client closed request") without an error payload.
+    if (request.signal.aborted) {
+      return new NextResponse(null, { status: 499 });
+    }
+
     if (error instanceof LlmExtractorError) {
-      const status =
-        error.code === 'MISSING_API_KEY'
-          ? 400
-          : error.code === 'INVALID_API_KEY'
-            ? 401
-            : error.code === 'RATE_LIMITED'
-              ? 429
-              : 502;
+      const statusByCode: Record<string, number> = {
+        MISSING_API_KEY: 400,
+        INVALID_API_KEY: 401,
+        QUOTA_EXCEEDED: 402,
+        TRUNCATED: 413,
+        REFUSED: 422,
+        RATE_LIMITED: 429,
+      };
+      const status = statusByCode[error.code] ?? 502;
 
       return NextResponse.json(
         {

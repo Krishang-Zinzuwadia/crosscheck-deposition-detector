@@ -1,0 +1,45 @@
+{
+  "id": "07-retail-deposit-theft",
+  "title": "Delacroix v. Brightline Electronics: assistant manager and the missing Saturday deposit",
+  "format": "mixed",
+  "transcript1": "IN THE SUPERIOR COURT OF FENWICK COUNTY\nOWEN MICHAEL DELACROIX, Plaintiff, v. BRIGHTLINE ELECTRONICS, INC., Defendant.\nCase No. FC-24-03381\nDEPOSITION OF OWEN MICHAEL DELACROIX\nTaken May 21, 2024\nAppearances: Simone Oduya, Esq., for Plaintiff; Andre Beauchamp, Esq., for Defendant\nEXAMINATION BY MR. BEAUCHAMP\n\nTHE WITNESS: Before we start, I just want to say for the record that I did not take that money.\nMR. BEAUCHAMP: Understood. Let's begin.\nQ: Please state your name for the record.\nA: Owen Michael Delacroix.\nQ: Where were you employed in February of this year?\nA: Brightline Electronics, store 44 in Fenwick Commons. I was the assistant manager.\nQ: How long had you worked there?\nA: About four years. I started as a sales associate.\nQ: Before February 2024, had you ever been disciplined at Brightline?\nA: No. I'd never been written up for anything before this.\nQ: Who closed the store on Saturday, February 17th?\nA: I did. I was the only keyholder on that night, so I closed alone.\nQ: What does closing involve?\nA: Counting down the registers, preparing the deposit, setting the alarm, and locking up.\nQ: How much was the deposit that night?\nA: About six thousand dollars. It was a big Saturday, we had the TV sale.\nQ: Who has the combination to the store safe?\nA: Only Mr. Pruitt and the store manager, Dana Kittredge. I've never had the combination to the safe.\nQ: What did you do with the deposit bag that night?\nA: I drove it to the First Harbor branch on Coyle Street and put it in the night drop, around 10:20.\nQ: What time did you set the alarm?\nA: 9:40. Then I locked the front door and left.\nQ: Did you get a receipt from the night drop?\nA: No, the night drop doesn't give you one. You get the bank's record later.\nQ: When did you learn the deposit was missing?\nA: Monday morning. Mr. Pruitt called me and said the bank never got it.\nQ: Who is Mr. Pruitt?\nA: Gary Pruitt, the district manager.\nQ: Did you take the deposit, Mr. Delacroix?\nMS. ODUYA: Objection, asked and answered by his statement. He can answer.\nA: No. Absolutely not.\nQ: What happened after that?\nA: They suspended me that day and fired me the next week.\n",
+  "transcript2": "                                                          Page 1\n 1              IN THE SUPERIOR COURT OF FENWICK COUNTY\n 2\n 3   OWEN MICHAEL DELACROIX,          )\n 4                   Plaintiff,       )\n 5           vs.                      )   Case No. FC-24-03381\n 6   BRIGHTLINE ELECTRONICS, INC.,    )\n 7                   Defendant.       )\n 8\n 9       CONTINUED DEPOSITION OF OWEN MICHAEL DELACROIX\n10                 Taken November 13, 2024\n11\n12   APPEARANCES:\n13     For the Plaintiff:  Simone Oduya, Oduya Legal\n14     For the Defendant:  Andre Beauchamp, Whitcomb Beauchamp LLP\n15\n16            OWEN MICHAEL DELACROIX, having been previously\n17       sworn, testified further as follows:\n18                  EXAMINATION (Continued)\n19       BY MR. BEAUCHAMP:\n20         Q.   Mr. Delacroix, you understand you're still under\n21    oath?\n22         A.   Yes.\n23         Q.   How long were you with Brightline in total?\n24         A.   Four years and a couple of months.\n25         Q.   Prior to the deposit issue, had you received\n\n                                                          Page 2\n 1    discipline of any kind?\n 2         A.   I got a written warning in 2022 for a register\n 3    shortage. About forty dollars. That's it.\n 4         Q.   Walk me through closing that Saturday night. Who was\n 5    in the store at close?\n 6         A.   Kayla Simms and me.\n 7    Kayla and I closed together that night. She was there until\n 8    we set the alarm.\n 9         Q.   Who counted the deposit?\n10         A.   Kayla counted it and I verified it.\n11    It came to $6,310 and some change.\n12         Q.   After the bag was sealed, what did you do with it?\n13         A.   I put it in the safe and went straight home. I was\n14    going to take it to the bank Monday morning.\n15         Q.   What happened on Monday the 19th?\n16         A.   I got in at eight.\n17    When I opened the safe, the bag was gone.\n18         Q.   Did you speak with Mr. Pruitt that day?\n19         A.   Yes. Mr. Pruitt called me at 9:40 that morning,\n20    after I'd reported it.\n21         Q.   Did you take the money, Mr. Delacroix?\n22               MS. ODUYA:  Objection, asked and answered.\n23         Q.   You can answer.\n24         A.   No. I did not.\n25         Q.   What happened to your employment after that?\n\n                                                          Page 3\n 1         A.   I was suspended that day and terminated about a week\n 2    later.\n 3         Q.   Are you working now?\n 4         A.   Part-time, at a phone store in Ridgeline.\n 5\n 6\n 7\n 8\n 9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "I was the only keyholder on that night, so I closed alone",
+      "t2": "Kayla and I closed together that night",
+      "why": "He first said he closed the store alone, then said he and a coworker closed together."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "put it in the night drop, around 10:20",
+      "t2": "I put it in the safe and went straight home",
+      "why": "He first said he deposited the bag in the bank's night drop that night, then said he left it in the store safe and went straight home."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "I'd never been written up for anything before this",
+      "t2": "I got a written warning in 2022",
+      "why": "He first denied any prior write-up, then admitted a 2022 written warning."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I've never had the combination to the safe",
+      "t2": "When I opened the safe, the bag was gone",
+      "why": "Opening the safe himself on Monday morning requires the combination he swore he never had."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "About six thousand dollars. It was a big Saturday",
+      "t2": "It came to $6,310 and some change",
+      "why": "$6,310 is 'about six thousand dollars'; the second answer is just more precise."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "9:40. Then I locked the front door and left",
+      "t2": "Mr. Pruitt called me at 9:40 that morning",
+      "why": "The same time, 9:40, belongs to different events on different days (setting the alarm Saturday night vs. Pruitt's Monday-morning call)."
+    }
+  ]
+}

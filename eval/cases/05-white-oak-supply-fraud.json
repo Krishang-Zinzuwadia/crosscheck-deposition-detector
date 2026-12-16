@@ -1,0 +1,45 @@
+{
+  "id": "05-white-oak-supply-fraud",
+  "title": "Ferro Fine Cabinetry v. Kestrel Lumber: owner's two sworn declarations on an oak order",
+  "format": "narrative",
+  "transcript1": "IN THE CIRCUIT COURT OF BRANNOCK COUNTY\n\nFERRO FINE CABINETRY LLC, Plaintiff,\nv.\nKESTREL LUMBER SUPPLY, INC., Defendant.\n\nCase No. 2024-CV-2210\n\nDECLARATION OF DANIELLE FERRO IN SUPPORT OF PLAINTIFF'S MOTION FOR PRELIMINARY INJUNCTION\n\nI, Danielle Ferro, declare as follows:\n\n1. I am the founder and sole owner of Ferro Fine Cabinetry LLC (\"Ferro Fine\"), located at 2290 Millrace Road in Ashby Falls. I have personal knowledge of the facts stated in this declaration and, if called as a witness, could and would testify competently to them.\n\n2. Ferro Fine designs and builds custom kitchen and bath cabinetry. We employ fourteen people, including my shop foreman, Luis Arredondo.\n\n3. Before this transaction I had never purchased white oak for the shop. Our cabinetry was built almost entirely in maple and cherry, and when we decided to add an oak line I relied entirely on Kestrel's expertise.\n\n4. In April 2024, Owen Haldane called me to offer a lot of quartersawn white oak. Mr. Haldane is a sales representative for Kestrel Lumber Supply, Inc. (\"Kestrel\").\n\n5. During that call, Mr. Haldane told me that the oak was FAS grade and had been kiln-dried to between six and eight percent moisture content. I would not have purchased the lumber without those assurances.\n\n6. The order was for roughly 12,000 board feet at a total price of $96,400. Ferro Fine paid a deposit of $30,000 by wire on April 19, 2024.\n\n7. Kestrel later sent a revised purchase order dated May 2, 2024, which changed the grade description to \"Select & Better, air-dried.\" I never signed the revised purchase order dated May 2, and I never agreed to its terms.\n\n8. The lumber was delivered to our shop on Monday, June 3, 2024. I inspected the shipment myself the day it arrived and immediately saw that many of the boards were cupped and checked.\n\n9. On June 4, Mr. Arredondo tested forty boards with our pin-type moisture meter. The readings ranged from 14 to 19 percent, far above what Mr. Haldane had promised.\n\n10. On June 5, I called Mr. Haldane and told him the lumber could not be used for cabinetry. He told me Kestrel would not take it back.\n\n11. Kestrel has demanded the remaining balance of $66,400 and has threatened to send the account to collections and to report Ferro Fine to the regional lumber credit exchange.\n\n12. Because the lumber is unusable, Ferro Fine has been unable to fill eleven kitchen orders, and two customers have already cancelled.\n\n13. Ferro Fine's relationships with its customers and suppliers depend on its credit standing. A collections referral would cause harm that money damages cannot repair.\n\nI declare under penalty of perjury that the foregoing is true and correct.\n\nExecuted on July 15, 2024, at Ashby Falls.\n\n/s/ Danielle Ferro\nDanielle Ferro\n",
+  "transcript2": "IN THE CIRCUIT COURT OF BRANNOCK COUNTY\n\nFERRO FINE CABINETRY LLC, Plaintiff,\nv.\nKESTREL LUMBER SUPPLY, INC., Defendant.\n\nCase No. 2024-CV-2210\n\nSUPPLEMENTAL DECLARATION OF DANIELLE FERRO IN OPPOSITION TO DEFENDANT'S MOTION FOR SUMMARY JUDGMENT\n\nI, Danielle Ferro, declare as follows:\n\n1. I am the owner of Ferro Fine Cabinetry LLC (\"Ferro Fine\"). I submit this supplemental declaration in opposition to Kestrel Lumber Supply's motion for summary judgment. I have personal knowledge of the facts stated here.\n\n2. Ferro Fine has been in business since 2011. We currently employ fourteen people. Luis Arredondo has been our shop foreman since 2014.\n\n3. Our quartersawn white oak kitchen line has been our bestseller since 2016. Many customers come to us specifically for it.\n\n4. Owen Haldane called me on my cell phone on Thursday, April 11, 2024, in the afternoon. He said Kestrel had a lot of quartersawn white oak available and asked whether we were interested.\n\n5. On that call we discussed price, quantity, and delivery timing. The grade was never discussed on that call. I first saw the words \"FAS grade\" on Kestrel's written quote, which arrived by email the following week.\n\n6. The purchase was for 11,850 board feet of quartersawn white oak at a price of $96,400. Ferro Fine wired a $30,000 deposit on April 19, 2024.\n\n7. Kestrel later emailed a revised purchase order dated May 2, 2024. I signed the May 2 revised purchase order only because Mr. Haldane told me the changes were just paperwork and did not affect the grade or the drying.\n\n8. I was in Portugal on a family vacation from May 31 through June 14, 2024. Mr. Arredondo received the delivery on June 3 and called me that evening to tell me the boards looked wrong.\n\n9. On June 4, Mr. Arredondo tested forty boards with our pin meter and sent me the readings and photographs. The readings ranged from 14 to 19 percent.\n\n10. On June 5, I called Mr. Haldane and told him the lumber could not be used for cabinetry. He refused to take it back.\n\n11. Since then Ferro Fine has been unable to fill eleven kitchen orders. Two customers have cancelled, and a third has asked for a refund of her deposit.\n\n12. Ferro Fine has not paid the remaining $66,400 balance and will not pay for lumber that does not conform to what Kestrel promised.\n\nI declare under penalty of perjury that the foregoing is true and correct.\n\nExecuted on January 20, 2025, at Ashby Falls.\n\n/s/ Danielle Ferro\nDanielle Ferro\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "Mr. Haldane told me that the oak was FAS grade",
+      "t2": "The grade was never discussed on that call",
+      "why": "She first swore Haldane represented the grade during the April call, then swore the grade was never discussed on that call."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "I never signed the revised purchase order dated May 2",
+      "t2": "I signed the May 2 revised purchase order",
+      "why": "She first denied signing the May 2 revised purchase order, then admitted signing it."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I inspected the shipment myself the day it arrived",
+      "t2": "I was in Portugal on a family vacation from May 31 through June 14",
+      "why": "The shipment arrived June 3, when by her later account she was abroad, so she could not have personally inspected it that day."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "Before this transaction I had never purchased white oak for the shop",
+      "t2": "Our quartersawn white oak kitchen line has been our bestseller since 2016",
+      "why": "Building and selling a white oak kitchen line since 2016 means the shop had been buying white oak long before this 2024 purchase."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "The order was for roughly 12,000 board feet",
+      "t2": "The purchase was for 11,850 board feet of quartersawn white oak",
+      "why": "11,850 board feet is 'roughly 12,000'; the second figure is just more precise."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "In April 2024, Owen Haldane called me to offer a lot",
+      "t2": "Owen Haldane called me on my cell phone on Thursday, April 11, 2024",
+      "why": "The second declaration adds compatible detail (phone, exact date) about the same April call."
+    }
+  ]
+}

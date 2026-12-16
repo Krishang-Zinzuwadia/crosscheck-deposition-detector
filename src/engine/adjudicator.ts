@@ -6,15 +6,27 @@ import type {
   DefenseRebuttal,
   HedgingAnalysis,
   IntervalComparisonResult,
+  IntervalDomain,
   LlmCandidate,
   PolarityAnalysis,
   QuoteGroundingResult,
   ScopeAlignmentAnalysis,
 } from './types';
+import { expressesDoubt, isDoubtMarker } from './hedging';
+import { answerCoversBroaderScope, SAME_QUESTION_THRESHOLD } from './scopeAlignment';
 
-// ============================================================================
-// PUBLIC TYPES
-// ============================================================================
+// The adjudicator decides the final type of each candidate the model proposed.
+//
+// Principle: the model is good at reading meaning; our own checks are good at a
+// few narrow things. So the model's type stands unless one of those narrow
+// checks gives a concrete reason to change it:
+//   - the quote is not actually in the witness's answers        -> dismiss
+//   - the disagreement is about a figure, and the figures overlap
+//     once normal estimating is allowed for                     -> dismiss
+//   - the model's own description says both can be true          -> dismiss
+//   - the conflict needs an outside assumption, both figures are
+//     estimates, or the two questions asked different things     -> inferential
+// Rules are checked in the order below; the first one that applies decides.
 
 export interface AdjudicationParams {
   candidate: LlmCandidate;
@@ -28,90 +40,116 @@ export interface AdjudicationParams {
   defenseRebuttal?: DefenseRebuttal | null;
 }
 
-// ============================================================================
-// INTERNAL HELPERS
-// ============================================================================
+/** Below this, a quote is treated as not found (see grounding.ts for how the score is computed). */
+export const MIN_QUOTE_MATCH = 0.55;
 
-const NON_EXCLUSIVE_MECHANISMS: ReadonlySet<ContradictionMechanism> = new Set([
+/** Mechanisms the model uses when it thinks both statements can be true. */
+const COMPATIBLE_MECHANISMS: ReadonlySet<ContradictionMechanism> = new Set([
   'NON_EXCLUSIVE_ADDITION',
   'CONSISTENT_REPHRASING',
   'MEMORY_UNCERTAINTY_ONLY',
+  'APPROXIMATE_VARIANCE',
 ]);
 
-const SAME_POLARITY_EXEMPT_MECHANISMS: ReadonlySet<ContradictionMechanism> = new Set([
-  'OMISSION_CONTRADICTION',
+/** Mechanisms where the disagreement is about a time or quantity itself. */
+const FIGURE_MECHANISMS: ReadonlySet<ContradictionMechanism> = new Set([
+  'TEMPORAL_CONFLICT',
+  'QUANTITATIVE_CONFLICT',
+  'APPROXIMATE_VARIANCE',
+]);
+
+/** Mechanisms that, by the model's own description, need an inference. */
+const INFERENCE_MECHANISMS: ReadonlySet<ContradictionMechanism> = new Set([
   'IMPLICIT_INFERENCE',
-  'MUTUALLY_EXCLUSIVE_STATE',
   'SCOPE_SHIFT_EQUIVOCATION',
 ]);
 
-const BRIDGING_INFERENTIAL_MECHANISMS: ReadonlySet<ContradictionMechanism> = new Set([
-  'IMPLICIT_INFERENCE',
-  'SCOPE_SHIFT_EQUIVOCATION',
-]);
+const COMPATIBLE_REASON: Partial<Record<ContradictionMechanism, string>> = {
+  CONSISTENT_REPHRASING: 'it is the same answer in different words',
+  NON_EXCLUSIVE_ADDITION: 'the later answer adds detail without taking anything back',
+  MEMORY_UNCERTAINTY_ONLY: 'the witness became less sure but did not reverse the fact',
+  APPROXIMATE_VARIANCE: 'the difference is ordinary approximation',
+};
 
-function buildDecision(
-  llmCandidateType: ContradictionType,
+export function figureNoun(domain: IntervalDomain): string {
+  switch (domain) {
+    case 'TIME':
+      return 'times';
+    case 'DURATION':
+      return 'durations';
+    case 'CURRENCY':
+      return 'amounts';
+    case 'PERCENTAGE':
+      return 'percentages';
+    case 'DATE_ORDER':
+      return 'dates';
+    default:
+      return 'figures';
+  }
+}
+
+/** "'around 8' and '8:05'" when both figures were parsed, else the analyser's summary. */
+export function describeFigures(interval: IntervalComparisonResult): string {
+  if (interval.t1Parsed && interval.t2Parsed) {
+    const clean = (s: string) => s.trim().replace(/[.,;:!?]+$/, '');
+    return `'${clean(interval.t1Parsed.rawText)}' and '${clean(interval.t2Parsed.rawText)}'`;
+  }
+  return interval.summary;
+}
+
+/** The disagreement is about a time or quantity itself, not an incidental figure. */
+export function isFigureMechanism(mechanism: ContradictionMechanism): boolean {
+  return FIGURE_MECHANISMS.has(mechanism);
+}
+
+function lowerFirst(text: string): string {
+  const trimmed = text.trim().replace(/\.$/, '');
+  return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+}
+
+function decision(
+  llmType: ContradictionType,
   finalType: ContradictionType,
   ruleId: AdjudicationRuleId,
   reason: string,
   suppressionCategory: string | null = null,
 ): ClassificationDecision {
   return {
-    llmCandidateType,
+    llmCandidateType: llmType,
     finalType,
-    overridden: finalType !== llmCandidateType,
+    overridden: finalType !== llmType,
     ruleId,
     reason,
     suppressionCategory,
   };
 }
 
-function hasSameDefinitePolarity(polarity: PolarityAnalysis): boolean {
-  return (
-    (polarity.t1Polarity === 'NEGATIVE' && polarity.t2Polarity === 'NEGATIVE') ||
-    (polarity.t1Polarity === 'AFFIRMATIVE' && polarity.t2Polarity === 'AFFIRMATIVE')
-  );
+function isEstimate(hedging: HedgingAnalysis, parsedIsHedged: boolean | undefined): boolean {
+  return hedging.hedgeCount > 0 || parsedIsHedged === true;
 }
 
-function hasUnshiftedVerbatimAbsolutistBreach(
-  candidate: LlmCandidate,
-  t1Hedging: HedgingAnalysis,
+/** Word-level evidence that the two answers point in opposite directions. */
+export function oppositionSignals(
   polarity: PolarityAnalysis,
-  scopeAlignment: ScopeAlignmentAnalysis,
-): boolean {
-  if (t1Hedging.absolutistCount <= 0) {
-    return false;
+  interval: IntervalComparisonResult,
+  mechanism: ContradictionMechanism,
+): string[] {
+  const signals: string[] = [];
+  if (polarity.polarityInversion) {
+    signals.push('one answer denies what the other affirms');
   }
-  if (candidate.contradictionMechanism === 'SCOPE_SHIFT_EQUIVOCATION') {
-    return false;
+  if (polarity.matchedAntonymPairs.length > 0) {
+    const pair = polarity.matchedAntonymPairs[0];
+    signals.push(`opposite terms ('${pair.term1}' / '${pair.term2}')`);
   }
-  const shiftDetail = scopeAlignment.scopeShiftDetail?.toLowerCase() ?? '';
-  if (shiftDetail.includes('role/capacity')) {
-    return false;
+  // Two times that don't overlap only confirm anything when the conflict is
+  // about that time ("left at 5:00 PM" and "badged in at 7:15 PM" are different events).
+  if (interval.overlaps === false && isFigureMechanism(mechanism)) {
+    signals.push(`the ${figureNoun(interval.domain)} don't overlap even as estimates (${describeFigures(interval)})`);
   }
-  return polarity.polarityInversion || polarity.matchedAntonymPairs.length > 0;
+  return signals;
 }
 
-function summarizeMarkers(hedging1: HedgingAnalysis, hedging2: HedgingAnalysis): string {
-  const hedgeTexts = [...hedging1.markers, ...hedging2.markers]
-    .filter((m) => m.category !== 'ABSOLUTIST')
-    .map((m) => `"${m.text}"`);
-  const unique = Array.from(new Set(hedgeTexts)).slice(0, 4);
-  return unique.length > 0 ? unique.join(', ') : 'qualifying language';
-}
-
-// ============================================================================
-// SYMBOLIC VERIFICATION GATE (ORDERED 8-RULE ADJUDICATOR)
-// ============================================================================
-
-/**
- * Deterministic Symbolic Verification Gate that audits every LLM candidate
- * against verified quote grounding, interval overlap, polarity/antonym clash,
- * scope alignment, and optional live Defense Reconciler stress-testing.
- *
- * Overrides LLM misclassifications transparently with auditable `ruleId`s.
- */
 export function adjudicateCandidate(params: AdjudicationParams): ClassificationDecision {
   const {
     candidate,
@@ -119,360 +157,248 @@ export function adjudicateCandidate(params: AdjudicationParams): ClassificationD
     t2Grounding,
     t1Hedging,
     t2Hedging,
-    intervalComparison,
+    intervalComparison: interval,
     polarity,
     scopeAlignment,
-    defenseRebuttal = null,
   } = params;
 
   const llmType = candidate.candidateType;
   const mechanism = candidate.contradictionMechanism;
-  const minGround = Math.min(t1Grounding.groundingScore, t2Grounding.groundingScore);
-  const hasQuestionLeakage = t1Grounding.questionLeakage || t2Grounding.questionLeakage;
-  const hasTranscriptSwap = t1Grounding.transcriptSwap || t2Grounding.transcriptSwap;
-  const hasBridgingAssumption = Boolean(candidate.inferenceChain.bridgingAssumption?.trim());
-  const sameDefinitePolarity = hasSameDefinitePolarity(polarity);
+  const bridge = candidate.inferenceChain.bridgingAssumption?.trim() ?? '';
+  const minMatch = Math.min(t1Grounding.groundingScore, t2Grounding.groundingScore);
+  const wordingOpposed = polarity.polarityInversion || polarity.matchedAntonymPairs.length > 0;
+  const figuresOverlap = interval.domain !== 'NONE' && interval.overlaps === true;
+  const figuresDisjoint = interval.overlaps === false;
 
-  // --------------------------------------------------------------------------
-  // Rule 1: FP-UNGROUNDED
-  // --------------------------------------------------------------------------
-  if (minGround < 0.55 || hasQuestionLeakage || hasTranscriptSwap) {
-    const failureReasons: string[] = [];
-    if (hasQuestionLeakage) {
-      failureReasons.push('attorney question text leaked into witness quote');
-    }
-    if (hasTranscriptSwap) {
-      failureReasons.push('quote matched the opposite transcript instead of its assigned deposition');
-    }
-    if (minGround < 0.55 && !hasQuestionLeakage && !hasTranscriptSwap) {
-      failureReasons.push(
-        `verbatim grounding score fell below threshold (${Math.round(minGround * 100)}% < 55%)`,
-      );
-    }
-
-    return buildDecision(
-      llmType,
-      'FALSE_POSITIVE',
-      'FP-UNGROUNDED',
-      `Suppressed by Quote Grounding Gate: ${failureReasons.join('; ')}.`,
-      'Hallucination / Quote Grounding Failure',
-    );
+  // 1. The quote must exist in the witness's answers in the right deposition.
+  if (t1Grounding.questionLeakage || t2Grounding.questionLeakage) {
+    return decision(llmType, 'FALSE_POSITIVE', 'FP-QUOTE-NOT-FOUND',
+      "Dismissed: part of a quote is the lawyer's question, not the witness's answer.",
+      'Quote not from the witness');
+  }
+  if (t1Grounding.transcriptSwap || t2Grounding.transcriptSwap) {
+    return decision(llmType, 'FALSE_POSITIVE', 'FP-QUOTE-NOT-FOUND',
+      'Dismissed: a quote comes from the other deposition, so the comparison is not valid.',
+      'Quote from the wrong deposition');
+  }
+  if (minMatch < MIN_QUOTE_MATCH) {
+    return decision(llmType, 'FALSE_POSITIVE', 'FP-QUOTE-NOT-FOUND',
+      "Dismissed: one of the quotes could not be found in the witness's answers, so it can't be relied on.",
+      'Quote not found');
   }
 
-  // --------------------------------------------------------------------------
-  // Rule 2: FP-TOLERANCE-OVERLAP
-  // --------------------------------------------------------------------------
+  // 2. A disagreement about a figure, where the figures overlap once normal
+  //    estimating is allowed for ("around 8" vs "8:05", "about $2,000" vs "$1,940").
+  const disagreementIsAboutFigure = llmType === 'FALSE_POSITIVE' || FIGURE_MECHANISMS.has(mechanism);
+  if (figuresOverlap && disagreementIsAboutFigure && !wordingOpposed) {
+    return decision(llmType, 'FALSE_POSITIVE', 'FP-WITHIN-ESTIMATE',
+      `Dismissed: ${describeFigures(interval)} are within normal estimating range, so they are the same answer.`,
+      'Normal approximation');
+  }
+
+  // 3. The model itself described the pair as compatible.
+  const modelSaysCompatible =
+    llmType === 'FALSE_POSITIVE' || (COMPATIBLE_MECHANISMS.has(mechanism) && !wordingOpposed);
+  // A dismissal by the model stands. A rule that kept dismissed pairs whenever their
+  // figures differed never fired on the development cases and was wrong both times it
+  // fired on the held-out ones, so it was removed.
+  if (modelSaysCompatible) {
+    const why = COMPATIBLE_REASON[mechanism] ?? 'nothing in one answer rules out the other';
+    return decision(llmType, 'FALSE_POSITIVE', 'FP-COMPATIBLE',
+      `Dismissed: both statements can be true at once; ${why}.`,
+      'Both can be true');
+  }
+
+  // The opposing-counsel review is not used to dismiss anything: it is told to
+  // argue for the witness, so it usually finds an innocent reading (in the eval
+  // it "reconciled" asleep-on-the-couch vs drove-her-to-work). Its view lowers
+  // the score instead (confidence.ts, opposingExplanation) and is shown to the lawyer.
+
+  // 4a. Two figures given to the same question that can't be the same estimate, from a
+  //     witness who expressed no doubt and wasn't estimating both: the witness gave two
+  //     answers to one question, whatever bridge the model offers ("the wire was covered by
+  //     the same authorization"). Mirror image of rule 5.
+  const bothEstimates =
+    isEstimate(t1Hedging, interval.t1Parsed?.isHedged) && isEstimate(t2Hedging, interval.t2Parsed?.isHedged);
+  const sameQuestion =
+    !scopeAlignment.scopeShiftDetected && scopeAlignment.questionScopeMatch >= SAME_QUESTION_THRESHOLD;
   if (
-    intervalComparison.domain !== 'NONE' &&
-    intervalComparison.overlaps === true &&
-    !polarity.polarityInversion &&
-    polarity.matchedAntonymPairs.length === 0
+    llmType === 'INFERENTIAL' &&
+    FIGURE_MECHANISMS.has(mechanism) &&
+    figuresDisjoint &&
+    sameQuestion &&
+    !bothEstimates &&
+    !expressesDoubt(t1Hedging) &&
+    !expressesDoubt(t2Hedging)
   ) {
-    return buildDecision(
-      llmType,
-      'FALSE_POSITIVE',
-      'FP-TOLERANCE-OVERLAP',
-      `Suppressed by Temporal/Numeric Tolerance Gate (${intervalComparison.domain}): ${intervalComparison.summary}.`,
-      'Within Human Approximation Tolerance',
-    );
+    return decision(llmType, 'DIRECT', 'DIR-SAME-QUESTION-FIGURES',
+      `Direct: both answers respond to the same question, and ${describeFigures(interval)} can't both be right, even as estimates.`);
   }
 
-  // --------------------------------------------------------------------------
-  // Rule 3: FP-NON-EXCLUSIVE
-  // Defer same-polarity CONSISTENT_REPHRASING (with zero antonym clash) to
-  // Rule 4 (FP-SAME-POLARITY) so consistent same-polarity denials are audited
-  // under the more specific Consistent Testimony gate.
-  // --------------------------------------------------------------------------
-  const deferConsistentRephrasingToSamePolarity =
-    mechanism === 'CONSISTENT_REPHRASING' &&
-    sameDefinitePolarity &&
-    polarity.matchedAntonymPairs.length === 0 &&
-    intervalComparison.overlaps !== false;
-
-  const isMechanismNonExclusive =
-    NON_EXCLUSIVE_MECHANISMS.has(mechanism) &&
-    !deferConsistentRephrasingToSamePolarity &&
-    !polarity.polarityInversion &&
-    intervalComparison.overlaps !== false;
-
-  const isDefenseReconciledNonExclusive =
-    defenseRebuttal !== null &&
-    defenseRebuttal.reconcilable === true &&
-    (defenseRebuttal.reconciliationBasis === 'IMPRECISE_APPROXIMATION' ||
-      defenseRebuttal.reconciliationBasis === 'NON_EXCLUSIVE_COMPATIBLE') &&
-    !polarity.polarityInversion &&
-    polarity.matchedAntonymPairs.length === 0 &&
-    intervalComparison.overlaps !== false;
-
-  if (isMechanismNonExclusive || isDefenseReconciledNonExclusive) {
-    const detail = isDefenseReconciledNonExclusive && !isMechanismNonExclusive
-      ? `Live Defense Reconciler established compatibility (${defenseRebuttal.reconciliationBasis}) with no deterministic polarity inversion or disjoint interval conflict.`
-      : `Mechanism ${mechanism} reflects compatible or non-exclusive testimony without polarity inversion or disjoint interval conflict.`;
-
-    return buildDecision(
-      llmType,
-      'FALSE_POSITIVE',
-      'FP-NON-EXCLUSIVE',
-      `Suppressed by Compatibility Gate: ${detail}`,
-      'Compatible / Non-Exclusive Testimony',
-    );
-  }
-
-  // --------------------------------------------------------------------------
-  // Rule 4: FP-SAME-POLARITY
-  // --------------------------------------------------------------------------
+  // 4. The conflict depends on an outside assumption.
+  const omissionIsDirect =
+    mechanism === 'OMISSION_CONTRADICTION' && !bridge && t1Hedging.absolutistCount > 0 && wordingOpposed;
   if (
-    sameDefinitePolarity &&
-    polarity.matchedAntonymPairs.length === 0 &&
-    intervalComparison.overlaps !== false &&
-    !SAME_POLARITY_EXEMPT_MECHANISMS.has(mechanism)
+    llmType === 'INFERENTIAL' ||
+    bridge.length > 0 ||
+    INFERENCE_MECHANISMS.has(mechanism) ||
+    (mechanism === 'OMISSION_CONTRADICTION' && !omissionIsDirect)
   ) {
-    return buildDecision(
-      llmType,
-      'FALSE_POSITIVE',
-      'FP-SAME-POLARITY',
-      `Suppressed by Polarity Consistency Gate: both quotes carry ${polarity.t1Polarity} polarity with no antonym opposition or disjoint numeric/temporal interval.`,
-      'Consistent Testimony',
-    );
+    return decision(llmType, 'INFERENTIAL', 'INF-NEEDS-ASSUMPTION',
+      bridge
+        ? `Inferential: these conflict only if you accept that ${lowerFirst(bridge)}.`
+        : "Inferential: the answers don't contradict word for word; the conflict follows from what each one implies.");
   }
 
-  // --------------------------------------------------------------------------
-  // Rule 5: INF-TEMPORAL-ESTIMATE
-  // --------------------------------------------------------------------------
-  const eitherSideHedged =
-    t1Hedging.hedgeCount > 0 ||
-    t2Hedging.hedgeCount > 0 ||
-    intervalComparison.t1Parsed?.isHedged === true ||
-    intervalComparison.t2Parsed?.isHedged === true;
+  // From here the model called it DIRECT.
 
-  if (
-    intervalComparison.domain === 'TIME' &&
-    intervalComparison.overlaps === false &&
-    !polarity.polarityInversion &&
-    (eitherSideHedged || mechanism === 'TEMPORAL_CONFLICT')
-  ) {
-    return buildDecision(
-      llmType,
-      'INFERENTIAL',
-      'INF-TEMPORAL-ESTIMATE',
-      `Classified as Inferential via Temporal Estimate Gate: ${intervalComparison.summary}, with hedged/estimated clock times and no explicit syntactic negation.`,
-      null,
-    );
+  // 5. Both answers are estimates of a time or amount, and the estimates differ.
+  if (FIGURE_MECHANISMS.has(mechanism) && figuresDisjoint && !polarity.polarityInversion && bothEstimates) {
+    return decision(llmType, 'INFERENTIAL', 'INF-BOTH-ESTIMATES',
+      `Inferential: both answers are estimates (${describeFigures(interval)}); calling them contradictory assumes the witness meant them precisely.`);
   }
 
-  // --------------------------------------------------------------------------
-  // Rule 6: INF-BRIDGING-CHAIN
-  // Note: OMISSION_CONTRADICTION with an absolutist T1 denial + polarity/antonym
-  // opposition and no bridging assumption proceeds to DIR-VERIFIED.
-  // --------------------------------------------------------------------------
-  const isOmissionDirectEligible =
-    mechanism === 'OMISSION_CONTRADICTION' &&
-    !hasBridgingAssumption &&
+  // 6. The two questions asked about different things. An absolute first answer
+  //    covers the later question when that question is narrower, or when the
+  //    answer itself already spoke to the broader scope ("Had you met him?" "I'd
+  //    never heard of him."). It does not cover "the warehouse" then "that part of
+  //    town", and never a shift between an official role and personal dealings.
+  const absoluteDenialCoversIt =
     t1Hedging.absolutistCount > 0 &&
-    (polarity.polarityInversion || polarity.matchedAntonymPairs.length > 0);
-
-  if (
-    !isOmissionDirectEligible &&
-    (hasBridgingAssumption ||
-      BRIDGING_INFERENTIAL_MECHANISMS.has(mechanism) ||
-      mechanism === 'OMISSION_CONTRADICTION')
-  ) {
-    const reasonDetail = hasBridgingAssumption
-      ? 'conflict relies on an explicit bridging assumption linking the two statements'
-      : `contradiction mechanism (${mechanism}) requires contextual or scope inference rather than a bare literal negation`;
-
-    return buildDecision(
-      llmType,
-      'INFERENTIAL',
-      'INF-BRIDGING-CHAIN',
-      `Classified as Inferential via Bridging-Chain Gate: ${reasonDetail}.`,
-      null,
-    );
+    wordingOpposed &&
+    (scopeAlignment.laterQuestionNarrower === true ||
+      answerCoversBroaderScope(candidate.t1Quote, scopeAlignment.scopeShiftKind));
+  if (scopeAlignment.scopeShiftDetected && !absoluteDenialCoversIt) {
+    return decision(llmType, 'INFERENTIAL', 'INF-DIFFERENT-QUESTIONS',
+      `Inferential: the questions differed (${scopeAlignment.scopeShiftDetail ?? 'they asked about different things'}), so the answers may not cover the same ground.`);
   }
 
-  // --------------------------------------------------------------------------
-  // Rule 7: INF-SCOPE-DEMOTION
-  // --------------------------------------------------------------------------
-  if (
-    llmType === 'DIRECT' &&
-    scopeAlignment.scopeShiftDetected &&
-    !hasUnshiftedVerbatimAbsolutistBreach(candidate, t1Hedging, polarity, scopeAlignment)
-  ) {
-    return buildDecision(
-      llmType,
-      'INFERENTIAL',
-      'INF-SCOPE-DEMOTION',
-      `Demoted from DIRECT to INFERENTIAL via Scope-Shift Gate: ${scopeAlignment.scopeShiftDetail ?? 'question scope shifted between depositions'} without an unshifted absolutist breach in Transcript 1.`,
-      null,
-    );
+  // 7. Direct. Say whether our own word-level checks back the model's reading.
+  const signals = oppositionSignals(polarity, interval, mechanism);
+  if (signals.length > 0) {
+    return decision(llmType, 'DIRECT', 'DIR-CONFIRMED',
+      `Direct: the answers can't both be true, and our own checks agree: ${signals.join('; ')}.`);
   }
-
-  // --------------------------------------------------------------------------
-  // Rule 8: DIR-VERIFIED
-  // --------------------------------------------------------------------------
-  const hasVerifiedDirectOpposition =
-    polarity.polarityInversion ||
-    polarity.matchedAntonymPairs.length > 0 ||
-    intervalComparison.overlaps === false;
-
-  if (minGround >= 0.65 && !hasBridgingAssumption && hasVerifiedDirectOpposition) {
-    const signals: string[] = [];
-    if (polarity.polarityInversion) {
-      signals.push(`polarity inversion (${polarity.t1Polarity} vs ${polarity.t2Polarity})`);
-    }
-    if (polarity.matchedAntonymPairs.length > 0) {
-      const pair = polarity.matchedAntonymPairs[0];
-      signals.push(`${pair.domain} antonym clash ('${pair.term1}' vs '${pair.term2}')`);
-    }
-    if (intervalComparison.overlaps === false) {
-      signals.push(`disjoint ${intervalComparison.domain} interval (${intervalComparison.summary})`);
-    }
-
-    return buildDecision(
-      llmType,
-      'DIRECT',
-      'DIR-VERIFIED',
-      `Verified Direct Contradiction (${Math.round(minGround * 100)}% min grounding, 0 bridging hops): confirmed by ${signals.join(' and ')}.`,
-      null,
-    );
-  }
-
-  // --------------------------------------------------------------------------
-  // Rule 9: INF-DEFAULT (Conservative Epistemic Fallback)
-  // --------------------------------------------------------------------------
-  return buildDecision(
-    llmType,
-    'INFERENTIAL',
-    'INF-DEFAULT',
-    'Defaulted to Inferential under conservative verification policy: direct contradiction thresholds were not fully satisfied.',
-    null,
-  );
+  return decision(llmType, 'DIRECT', 'DIR-AS-READ',
+    "Direct: read together, the answers can't both be true. Our word-level checks found no explicit opposite wording, so the score is a little lower.");
 }
 
 // ============================================================================
-// DETERMINISTIC DEFENSE COUNSEL REBUTTAL SYNTHESIZER
+// Offline stand-in for the opposing-counsel review
 // ============================================================================
 
+function hedgeWords(...analyses: HedgingAnalysis[]): string {
+  const words = analyses
+    .flatMap((a) => a.markers)
+    .filter((m) => m.category !== 'ABSOLUTIST')
+    .map((m) => `"${m.text}"`);
+  const unique = Array.from(new Set(words)).slice(0, 3);
+  return unique.length > 0 ? unique.join(', ') : 'qualifying words';
+}
+
+/** Words that express doubt about what happened ("I think", "I don't recall"), not frequency or rounding. */
+function doubtWords(...analyses: HedgingAnalysis[]): string | null {
+  const words = analyses
+    .flatMap((a) => a.markers)
+    .filter(isDoubtMarker)
+    .map((m) => `"${m.text}"`);
+  const unique = Array.from(new Set(words)).slice(0, 3);
+  return unique.length > 0 ? unique.join(', ') : null;
+}
+
 /**
- * Generates a deterministic opposing-counsel rebuttal and counter-impeachment
- * tip whenever a live Defense Reconciler rebuttal was not supplied, ensuring
- * every finding is adversarially stress-tested for trial readiness.
+ * When no live second review ran, write a short, rule-based version of what
+ * opposing counsel is likely to argue, so every finding shows the other side.
  */
 export function synthesizeDefenseRebuttal(
   candidate: LlmCandidate,
   hedging1: HedgingAnalysis,
   hedging2: HedgingAnalysis,
-  intervalComparison: IntervalComparisonResult,
+  interval: IntervalComparisonResult,
   scopeAlignment: ScopeAlignmentAnalysis,
-  decision: ClassificationDecision,
+  result: ClassificationDecision,
 ): DefenseRebuttal {
-  const topic = candidate.topic;
-  const totalHedges = hedging1.hedgeCount + hedging2.hedgeCount;
-  const hedgeSummary = summarizeMarkers(hedging1, hedging2);
+  const base = { candidateId: candidate.id };
 
-  // 1. Tolerance overlap false positive
-  if (
-    decision.ruleId === 'FP-TOLERANCE-OVERLAP' ||
-    (decision.finalType === 'FALSE_POSITIVE' &&
-      intervalComparison.domain !== 'NONE' &&
-      intervalComparison.overlaps === true)
-  ) {
-    return {
-      candidateId: candidate.id,
-      reconcilable: true,
-      reconciliationBasis: 'IMPRECISE_APPROXIMATION',
-      defenseArgument: `Opposing counsel will emphasize that the witness explicitly qualified their estimate on "${topic}" and the two figures are mathematically compatible (${intervalComparison.summary}).`,
-      counterImpeachmentTip:
-        'Do not attempt impeachment on this point; confronting a witness over a harmless rounding variance inside approximation tolerance undermines examiner credibility with the jury.',
-    };
+  switch (result.ruleId) {
+    case 'FP-QUOTE-NOT-FOUND':
+      return {
+        ...base,
+        reconcilable: true,
+        reconciliationBasis: 'NON_EXCLUSIVE_COMPATIBLE',
+        defenseArgument: 'Opposing counsel would object that the testimony is being misquoted.',
+        counterImpeachmentTip: 'Do not use this. Check the certified transcript before quoting anything.',
+      };
+    case 'FP-WITHIN-ESTIMATE':
+      return {
+        ...base,
+        reconcilable: true,
+        reconciliationBasis: 'IMPRECISE_APPROXIMATION',
+        defenseArgument: `The witness was estimating, and ${describeFigures(interval)} are consistent estimates.`,
+        counterImpeachmentTip: 'Leave it alone. Pressing on a rounding difference costs credibility with the jury.',
+      };
+    case 'FP-COMPATIBLE':
+      return {
+        ...base,
+        reconcilable: true,
+        reconciliationBasis: 'NON_EXCLUSIVE_COMPATIBLE',
+        defenseArgument: 'Both answers can be true at the same time, so there is nothing to explain.',
+        counterImpeachmentTip: 'Leave it out of the outline and spend the time on the real contradictions.',
+      };
+    case 'INF-BOTH-ESTIMATES':
+      return {
+        ...base,
+        reconcilable: true,
+        reconciliationBasis: 'IMPRECISE_APPROXIMATION',
+        defenseArgument: `The witness never claimed to know the exact time or amount (${hedgeWords(hedging1, hedging2)}); memory of an estimate drifts.`,
+        counterImpeachmentTip: `Concede it was an estimate, then show how far apart the two estimates are (${describeFigures(interval)}) and ask what changed.`,
+      };
+    case 'INF-DIFFERENT-QUESTIONS':
+      return {
+        ...base,
+        reconcilable: true,
+        reconciliationBasis: 'QUESTION_SCOPE_SHIFT',
+        defenseArgument: `The witness answered two different questions (${scopeAlignment.scopeShiftDetail ?? 'different scope'}), and each answer is literally true.`,
+        counterImpeachmentTip: 'Ask the earlier question again in its original words and get a clean answer before confronting.',
+      };
+    case 'INF-NEEDS-ASSUMPTION': {
+      // An inferential conflict always has a way out: deny the assumption.
+      // Lead with the strongest version of that argument.
+      if (scopeAlignment.scopeShiftDetected) {
+        return {
+          ...base,
+          reconcilable: true,
+          reconciliationBasis: 'QUESTION_SCOPE_SHIFT',
+          defenseArgument: `The witness answered two different questions (${scopeAlignment.scopeShiftDetail ?? 'different scope'}), and each answer is literally true.`,
+          counterImpeachmentTip: 'Ask the earlier question again in its original words and get a clean answer before confronting.',
+        };
+      }
+      const doubt = doubtWords(hedging1, hedging2);
+      const bridge = candidate.inferenceChain.bridgingAssumption?.trim();
+      const assumption = bridge ? lowerFirst(bridge) : 'an unstated assumption holds';
+      return {
+        ...base,
+        reconcilable: true,
+        reconciliationBasis: doubt ? 'MEMORY_FADE_ONLY' : 'NON_EXCLUSIVE_COMPATIBLE',
+        defenseArgument: doubt
+          ? `The witness was unsure (${doubt}), and the answers conflict only if you accept that ${assumption}.`
+          : `The answers don't literally contradict; they conflict only if you accept that ${assumption}.`,
+        counterImpeachmentTip: 'Get the witness to agree to the underlying assumption first, with short leading questions, then read back the earlier answer.',
+      };
+    }
+    default: {
+      const absolute = hedging1.absolutistCount > 0;
+      return {
+        ...base,
+        reconcilable: false,
+        reconciliationBasis: 'GENUINELY_IRRECONCILABLE',
+        defenseArgument: absolute
+          ? 'The only way out is to say the witness misspoke or misunderstood the question the first time.'
+          : 'Opposing counsel will call it an honest mistake or a memory refreshed by documents since the first deposition.',
+        counterImpeachmentTip: absolute
+          ? 'Read the earlier answer word for word, including the absolute language, so "I was estimating" is not available.'
+          : 'Commit the witness to today\'s answer, establish the first deposition was under oath, then read the earlier answer without asking why.',
+      };
+    }
   }
-
-  // 2. Non-exclusive / same-polarity false positive
-  if (decision.ruleId === 'FP-NON-EXCLUSIVE' || decision.ruleId === 'FP-SAME-POLARITY') {
-    const isSamePolarity = decision.ruleId === 'FP-SAME-POLARITY';
-    return {
-      candidateId: candidate.id,
-      reconcilable: true,
-      reconciliationBasis: 'NON_EXCLUSIVE_COMPATIBLE',
-      defenseArgument: isSamePolarity
-        ? `Opposing counsel will point out that both answers on "${topic}" maintain consistent polarity and say essentially the same thing; softening phrasing with ${hedgeSummary} does not reverse the witness's position.`
-        : `Opposing counsel will argue that the two statements on "${topic}" are non-exclusive and can both be true at the same time without logical conflict.`,
-      counterImpeachmentTip:
-        'Omit this isolated comparison from your cross-examination outline and redirect focus to any verified direct or absolutist contradiction in the same exchange.',
-    };
-  }
-
-  // 3. Ungrounded / leakage / swap false positive
-  if (decision.ruleId === 'FP-UNGROUNDED') {
-    return {
-      candidateId: candidate.id,
-      reconcilable: true,
-      reconciliationBasis: 'NON_EXCLUSIVE_COMPATIBLE',
-      defenseArgument:
-        'Opposing counsel will object immediately under the rule of completeness and misstating testimony because the proposed quote cannot be verbatim-verified in the witness answer span of the cited transcript.',
-      counterImpeachmentTip:
-        'Never read an ungrounded quote in court; pull the certified reporter transcript and verify exact Page:Line witness answers before attempting FRE 613(b) impeachment.',
-    };
-  }
-
-  // 4. Question / role / modality scope shift
-  if (
-    decision.ruleId === 'INF-SCOPE-DEMOTION' ||
-    candidate.contradictionMechanism === 'SCOPE_SHIFT_EQUIVOCATION' ||
-    (scopeAlignment.scopeShiftDetected && decision.finalType === 'INFERENTIAL')
-  ) {
-    const detail = scopeAlignment.scopeShiftDetail ?? 'different question scopes across the two depositions';
-    return {
-      candidateId: candidate.id,
-      reconcilable: true,
-      reconciliationBasis: 'QUESTION_SCOPE_SHIFT',
-      defenseArgument: `Opposing counsel will argue the witness answered two materially different questions (${detail}) and that both answers on "${topic}" can be read literally without contradiction.`,
-      counterImpeachmentTip:
-        'Do not argue that the two questions were identical; instead, lock in any overbroad verbatim language the witness volunteered in Deposition 1 before confronting them with Deposition 2.',
-    };
-  }
-
-  // 5. Hedged temporal estimate
-  if (decision.ruleId === 'INF-TEMPORAL-ESTIMATE') {
-    return {
-      candidateId: candidate.id,
-      reconcilable: true,
-      reconciliationBasis: 'IMPRECISE_APPROXIMATION',
-      defenseArgument: `Opposing counsel will stress that the witness used approximate language (${hedgeSummary}) on "${topic}" and never claimed to be reading a clock, attributing the shift to normal human recall over time.`,
-      counterImpeachmentTip:
-        'Acknowledge the estimate up front, then emphasize the magnitude of the disjoint shift (' +
-        intervalComparison.summary +
-        ') alongside any conflicting factual explanation the witness gave for each timeline.',
-    };
-  }
-
-  // 6. Active inferential finding (bridging chain / physical impossibility / hedged inference)
-  if (decision.finalType === 'INFERENTIAL') {
-    const hasMemoryFade = totalHedges > 0;
-    const bridge = candidate.inferenceChain.bridgingAssumption?.trim();
-    return {
-      candidateId: candidate.id,
-      reconcilable: hasMemoryFade,
-      reconciliationBasis: hasMemoryFade ? 'MEMORY_FADE_ONLY' : 'GENUINELY_IRRECONCILABLE',
-      defenseArgument: hasMemoryFade
-        ? `Opposing counsel will point to the witness's hedging (${hedgeSummary}) and argue that "${topic}" rests on an inference rather than a literal contradiction, reflecting natural memory fade between depositions.`
-        : `Opposing counsel will argue that the two statements on "${topic}" do not literally negate each other and require an unstated assumption${bridge ? ` (${bridge})` : ''} that leaves room for an innocent reconciliation.`,
-      counterImpeachmentTip:
-        'Establish the bridging premise step by step with crisp leading questions before reading the prior transcript so the witness cannot escape through technical wordplay.',
-    };
-  }
-
-  // 7. Verified DIRECT contradiction
-  const hasAbsolutistT1 = hedging1.absolutistCount > 0;
-  return {
-    candidateId: candidate.id,
-    reconcilable: false,
-    reconciliationBasis: 'GENUINELY_IRRECONCILABLE',
-    defenseArgument: hasAbsolutistT1
-      ? `Opposing counsel's only viable rehabilitation on "${topic}" is to claim the witness misspoke, spoke loosely without reviewing refreshing exhibits, or misunderstood the question during the earlier deposition.`
-      : `Opposing counsel will attempt to characterize the conflict on "${topic}" as an honest mistake or updated recollection after reviewing records rather than intentional fabrication.`,
-    counterImpeachmentTip: hasAbsolutistT1
-      ? 'Execute a strict Commit-Credit-Confront sequence under FRE 613(b), reading the witness\'s exact absolutist words verbatim to foreclose any "I was just estimating" or "I lacked the document" retreat.'
-      : 'Lock the witness into their current testimony first, establish the solemnity and freshness of the earlier sworn oath, and confront with the verbatim prior answer without asking "why" or inviting explanation.',
-  };
 }

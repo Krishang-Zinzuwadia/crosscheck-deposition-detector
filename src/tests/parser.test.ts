@@ -27,7 +27,8 @@ describe('Stage 1 — Legal Transcript Parser', () => {
     expect(parsed.turns[5].answer).toBe(
       "No. I'd never heard of him before this whole thing started.",
     );
-    expect(parsed.turns[0].citation).toMatch(/^Q1\/A1 · L\d+/);
+    // No page numbers in this transcript, so turns are cited by line only.
+    expect(parsed.turns[0].citation).toBe('lines 3–4');
   });
 
   it('parses Marcus Webb Deposition 2 and computes 6 months apart elapsed duration', () => {
@@ -66,7 +67,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
     expect(parsed.turns[1].answer).toBe('No, I never signed it.');
   });
 
-  it('parses courtroom BY MS. PATEL: / THE WITNESS: format with Page 14 headers and formal P14:L citations', () => {
+  it('parses courtroom BY MS. PATEL: / THE WITNESS: format with Page 14 headers and page:line citations (14:8–12)', () => {
     const morales = getSampleCaseById('sterling-bank-morales')!;
     const parsed = parseTranscript(morales.transcript1, 'Deposition 1');
 
@@ -78,8 +79,8 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
     expect(parsed.turns[0].pageStart).toBe(14);
     expect(parsed.turns[0].pageEnd).toBe(14);
-    expect(parsed.turns[0].citation).toMatch(/^P14:L\d+\u2013L\d+$/);
-    expect(parsed.turns[1].citation).toBe('P14:L8\u2013L12');
+    expect(parsed.turns[0].citation).toMatch(/^14:\d+\u2013\d+$/);
+    expect(parsed.turns[1].citation).toBe('14:8\u201312');
     expect(parsed.turns[1].answer).toBe(
       'No, absolutely not. I never authorized any wire transfer to Caymus Holdings.',
     );
@@ -127,7 +128,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
     expect(parsed.turns[0].pageEnd).toBe(15);
     expect(parsed.turns[0].lineStart).toBe(23);
     expect(parsed.turns[0].lineEnd).toBe(1);
-    expect(parsed.turns[0].citation).toBe('P14:L23\u2013P15:L1');
+    expect(parsed.turns[0].citation).toBe('14:23\u201315:1');
     expect(parsed.turns[0].answer).toBe(
       'I believe the accounting team revised the tax line item. We sent the updated version to the client.',
     );
@@ -256,7 +257,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
     expect(parsed.turns[1].answer).toBe(
       'I never met with any representative from Northstar Ventures.',
     );
-    expect(parsed.turns[0].citation).toMatch(/^L\d+\u2013L\d+$/);
+    expect(parsed.turns[0].citation).toMatch(/^lines \d+\u2013\d+$/);
     expect(parsed.lines.some((l) => l.role === 'NARRATIVE')).toBe(true);
   });
 
@@ -288,16 +289,27 @@ describe('Stage 1 — Legal Transcript Parser', () => {
     expect(computeElapsedLabel('2023-02-30', '2023-03-14')).toBeNull();
   });
 
-  it('formats all citation variants deterministically via formatCitation', () => {
+  it('formats citations the way deposition testimony is cited (page:line, en dash ranges)', () => {
+    // With page numbers: page:line
     expect(
       formatCitation({ pageStart: 14, pageEnd: 14, lineStart: 6, lineEnd: 6 }),
-    ).toBe('P14:L6');
+    ).toBe('14:6');
     expect(
       formatCitation({ pageStart: 14, pageEnd: 14, lineStart: 6, lineEnd: 9 }),
-    ).toBe('P14:L6\u2013L9');
+    ).toBe('14:6\u20139');
     expect(
       formatCitation({ pageStart: 14, pageEnd: 15, lineStart: 24, lineEnd: 2 }),
-    ).toBe('P14:L24\u2013P15:L2');
+    ).toBe('14:24\u201315:2');
+    // A missing end page means the span stays on the start page.
+    expect(
+      formatCitation({ pageStart: 14, pageEnd: null, lineStart: 6, lineEnd: 9 }),
+    ).toBe('14:6\u20139');
+  });
+
+  it('formats page-less citations as "line N" / "lines N\u2013M", regardless of turn index or narrative mode', () => {
+    expect(
+      formatCitation({ pageStart: null, pageEnd: null, lineStart: 4, lineEnd: 4 }),
+    ).toBe('line 4');
     expect(
       formatCitation({
         pageStart: null,
@@ -306,7 +318,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
         lineEnd: 5,
         turnIndex: 0,
       }),
-    ).toBe('Q1/A1 · L4\u2013L5');
+    ).toBe('lines 4\u20135');
     expect(
       formatCitation({
         pageStart: null,
@@ -315,7 +327,17 @@ describe('Stage 1 — Legal Transcript Parser', () => {
         lineEnd: 5,
         isNarrative: true,
       }),
-    ).toBe('L4\u2013L5');
+    ).toBe('lines 4\u20135');
+  });
+
+  it('cites every turn of every sample case in lawyer format only (no P14:L6 / Q1/A1 styles, en dash not hyphen)', () => {
+    for (const sample of SAMPLE_CASES) {
+      for (const raw of [sample.transcript1, sample.transcript2]) {
+        for (const turn of parseTranscript(raw, 'Depo').turns) {
+          expect(turn.citation).toMatch(/^(\d+:\d+(\u2013(\d+:)?\d+)?|line \d+|lines \d+\u2013\d+)$/);
+        }
+      }
+    }
   });
 
   it('parses all 5 built-in legal benchmark cases with non-empty witness metadata and turns', () => {
@@ -330,5 +352,16 @@ describe('Stage 1 — Legal Transcript Parser', () => {
       expect(p1.metadata.isoDate).not.toBeNull();
       expect(p2.metadata.isoDate).not.toBeNull();
     }
+  });
+});
+
+describe('Witness name in the heading', () => {
+  it.each([
+    ['DEPOSITION OF DANA WHITFIELD, taken June 2, 2024', 'Dana Whitfield'],
+    ['Deposition of Dana Whitfield, given on March 3, 2024', 'Dana Whitfield'],
+    ['DEPOSITION OF CARLOS MORALES', 'Carlos Morales'],
+  ])('%s -> %s', (heading, name) => {
+    const t = parseTranscript(`${heading}\n\nQ: Where were you?\nA: At home.\n`, 'Deposition 1');
+    expect(t.metadata.witnessName).toBe(name);
   });
 });

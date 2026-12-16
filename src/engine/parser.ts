@@ -114,32 +114,25 @@ export interface CitationFormatOptions {
 }
 
 /**
- * Formats a formal legal transcript citation:
- * - Page-numbered: `P14:L6–L9`, `P14:L6`, or `P14:L24–P15:L2`
- * - Q/A line-numbered: `Q1/A1 · L4–L5` or `Q1/A1 · L4`
- * - Narrative line-numbered: `L4–L5` or `L4`
+ * Formats a citation the way deposition testimony is cited in practice:
+ * - With page numbers (page:line): `14:6`, `14:6–9`, or `14:24–15:2`
+ * - Without page numbers: `line 4` or `lines 4–5`
  */
 export function formatCitation(opts: CitationFormatOptions): string {
-  const { pageStart, pageEnd, lineStart, lineEnd, turnIndex = null, isNarrative = false } = opts;
+  const { pageStart, pageEnd, lineStart, lineEnd } = opts;
 
   if (pageStart !== null) {
     if (pageEnd !== null && pageEnd !== pageStart) {
-      return `P${pageStart}:L${lineStart}\u2013P${pageEnd}:L${lineEnd}`;
+      return `${pageStart}:${lineStart}–${pageEnd}:${lineEnd}`;
     }
     if (lineStart === lineEnd) {
-      return `P${pageStart}:L${lineStart}`;
+      return `${pageStart}:${lineStart}`;
     }
-    return `P${pageStart}:L${lineStart}\u2013L${lineEnd}`;
+    return `${pageStart}:${lineStart}–${lineEnd}`;
   }
 
-  const lineSpan = lineStart === lineEnd ? `L${lineStart}` : `L${lineStart}\u2013L${lineEnd}`;
-  if (!isNarrative && turnIndex !== null && turnIndex >= 0) {
-    const n = turnIndex + 1;
-    return `Q${n}/A${n} \u00B7 ${lineSpan}`;
-  }
-  return lineSpan;
+  return lineStart === lineEnd ? `line ${lineStart}` : `lines ${lineStart}–${lineEnd}`;
 }
-
 function parseStrictIsoDate(iso: string | null): number | null {
   if (!iso) return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim());
@@ -284,7 +277,8 @@ function normalizeWitnessName(raw: string): string | null {
   let cleaned = raw
     .replace(/\s*(?:[\u2014\u2013|]|--|\s-\s).*$/, '')
     .replace(/\s*\([^)]*\)\s*$/, '')
-    .replace(/\s*,?\s*(?:taken\s+on|dated|on\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|transcript\b).*$/i, '')
+    // "Dana Whitfield, taken June 2, 2024" / "..., given on ..." / "... on March 3"
+    .replace(/\s*,?\s*(?:taken|given|held|recorded|dated|volume|vol\.|on\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|transcript)\b.*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
 

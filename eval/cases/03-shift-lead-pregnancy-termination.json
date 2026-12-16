@@ -1,0 +1,45 @@
+{
+  "id": "03-shift-lead-pregnancy-termination",
+  "title": "Morgan v. Bellcourt Logistics: regional manager on a pregnant shift lead's firing",
+  "format": "qa-colon",
+  "transcript1": "IN THE CIRCUIT COURT OF HALLORAN COUNTY, VIRGINIA\nADAEZE MORGAN, Plaintiff, v. BELLCOURT LOGISTICS, INC., Defendant.\nCivil Action No. CL23-4471\nDEPOSITION OF CRAIG ALLEN LINDQVIST\nTaken March 6, 2024\nAppearances: Ngozi Oyelaran, Esq., for Plaintiff; Richard Fitch, Esq., for Defendant\nEXAMINATION BY MS. OYELARAN\n\nQ: Please state your full name for the record.\nA: Craig Allen Lindqvist.\nQ: Who is your current employer?\nA: Bellcourt Logistics. I'm the regional operations manager for the Mid-Atlantic and Northwest regions.\nQ: How long have you been in that role?\nA: Since 2019, so about five years.\nQ: Do you know the plaintiff, Adaeze Morgan?\nA: Yes. She was a shift lead at our Tidewater facility in Virginia.\nQ: Did she report to you?\nA: Yes. I supervised her for about three years.\nQ: Did you conduct her mid-year review in 2023?\nA: Yes. That was in August, at Tidewater.\nQ: How would you describe her performance at that review?\nA: Her productivity numbers were fine. Attendance was the problem.\nQ: Did Ms. Morgan ever complain to you about how she was being treated at work?\nA: She never complained to me about anything. Not once.\nQ: When did you first learn that Ms. Morgan was pregnant?\nMR. FITCH: Objection, assumes facts.\nQ: You can answer.\nA: I had no idea she was pregnant until after she was terminated. Paula mentioned it to me afterward.\nQ: Who made the decision to terminate Ms. Morgan's employment?\nA: It was my decision, and mine alone.\nQ: When was that decision made?\nA: Monday morning, September 11th. I sat down in person with Paula Greer in the conference room at Tidewater.\nQ: Who is Paula Greer?\nA: Our HR business partner for the Virginia sites.\nQ: What was the reason for the termination?\nA: Attendance. She'd racked up eleven unexcused absences in 2023.\nQ: Who told Ms. Morgan she was being let go?\nA: Paula and the site manager, Ron Tisdale.\nQ: Do you know what day that meeting took place?\nA: I think the termination meeting was on a Tuesday, but I wasn't in the room.\nQ: Were any other shift leads disciplined for attendance in 2023?\nA: Not that I recall.\nQ: Who replaced Ms. Morgan?\nA: Kyle Brandt took over her shift in October.\nQ: Have you received training on the company's anti-discrimination policies?\nA: Yes. We do an online compliance module every year.\n",
+  "transcript2": "IN THE CIRCUIT COURT OF HALLORAN COUNTY, VIRGINIA\nADAEZE MORGAN, Plaintiff, v. BELLCOURT LOGISTICS, INC., Defendant.\nCivil Action No. CL23-4471\nCONTINUED DEPOSITION OF CRAIG ALLEN LINDQVIST\nTaken August 20, 2024\nAppearances: Ngozi Oyelaran, Esq., for Plaintiff; Richard Fitch, Esq., for Defendant\nEXAMINATION BY MS. OYELARAN\n\nQ: Mr. Lindqvist, are you still the regional operations manager at Bellcourt?\nA: Yes. Same role, same regions.\nQ: Walk me through how long Ms. Morgan was under your supervision.\nA: She reported to me for 37 months, from August 2020 until she left.\nQ: In the summer of 2023, did Ms. Morgan ever raise any concerns with you?\nA: She complained to me once, in July, about being moved off the day shift. I told her it was a staffing decision.\nQ: Tell me about her August 2023 review.\nA: We did it at Tidewater. Her numbers were fine; I told her the attendance needed work. She told me she was expecting at that review, and I congratulated her.\nQ: Let's turn to the termination itself. Who decided that Ms. Morgan would be let go?\nMR. FITCH: Objection, asked and answered at the first session.\nQ: You can answer.\nA: Paula Greer in HR made the decision. I just signed off on it.\nQ: Where were you during the week of September 11th, 2023?\nA: I was at Kettle Creek, our Oregon plant, that entire week, for the annual safety audit.\nQ: How did you learn that the decision had been made?\nA: Paula called me in Oregon and walked me through it, and I signed the form electronically.\nQ: What reason was given?\nA: Mostly attendance. She'd racked up eleven unexcused absences that year.\nQ: Do you know what day of the week the termination meeting took place?\nA: I couldn't tell you what day of the week it was. I wasn't in the room for it.\nQ: Who was in the room?\nA: Paula and Ron Tisdale.\nQ: Who filled her position?\nA: Kyle Brandt, starting in October.\nQ: Do you complete any annual training on discrimination?\nA: Yes, the online compliance module, every year.\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "I had no idea she was pregnant until after she was terminated",
+      "t2": "She told me she was expecting at that review, and I congratulated her",
+      "why": "He first denied knowing of the pregnancy before the termination, then testified she told him at the August review, weeks before she was fired."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "It was my decision, and mine alone",
+      "t2": "Paula Greer in HR made the decision. I just signed off on it",
+      "why": "He first claimed sole authorship of the termination decision, then attributed the decision to HR with himself only signing off."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "She never complained to me about anything. Not once",
+      "t2": "She complained to me once, in July, about being moved off the day shift",
+      "why": "He first denied she ever complained to him, then admitted she complained to him in July about her shift change."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I sat down in person with Paula Greer in the conference room at Tidewater",
+      "t2": "I was at Kettle Creek, our Oregon plant, that entire week",
+      "why": "He could not have met Greer in person at the Virginia facility on the morning of September 11 if he spent that entire week at the company's Oregon plant."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "I supervised her for about three years",
+      "t2": "She reported to me for 37 months, from August 2020",
+      "why": "Thirty-seven months is about three years; the two answers are consistent."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "I think the termination meeting was on a Tuesday",
+      "t2": "I couldn't tell you what day of the week it was",
+      "why": "Both are hedged recollections about a meeting he did not attend; he never asserts a different day, so there is no reversal."
+    }
+  ]
+}

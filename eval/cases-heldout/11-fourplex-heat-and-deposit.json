@@ -1,0 +1,45 @@
+{
+  "id": "11-fourplex-heat-and-deposit",
+  "title": "Whitlock v. Escobedo: landlord on heat complaints, notice, and a withheld deposit",
+  "format": "qa-colon",
+  "transcript1": "IN THE DISTRICT COURT OF PORT HALLAM, HOUSING DIVISION\nSHONDA WHITLOCK, Plaintiff, v. VERNON L. ESCOBEDO, Defendant.\nCase No. HD-2024-0516\nDEPOSITION OF VERNON LUIS ESCOBEDO\nTaken July 30, 2024\nAppearances: Rafael Quintero, Esq., Port Hallam Tenant Law Project, for Plaintiff; Joyce Hargrove, Esq., for Defendant\nEXAMINATION BY MR. QUINTERO\n\nQ: Please state your name for the record.\nA: Vernon Luis Escobedo.\nQ: What do you do for a living, Mr. Escobedo?\nA: I'm retired from the post office. I own two rental properties.\nQ: Do you own the building at 1187 Quarry Street?\nA: Yes, since 2011. It's a fourplex.\nQ: Who manages the building?\nA: I do. No management company.\nQ: Was Shonda Whitlock a tenant there?\nA: Yes, in unit 3. She lived there about four years.\nQ: What was her rent?\nA: The rent was $1,450 a month. I never raised it.\nQ: How is the building heated?\nA: Each unit has its own gas furnace and thermostat.\nQ: During the winter of 2023 into 2024, did Ms. Whitlock ever report a problem with the heat to you?\nMS. HARGROVE: Objection, form.\nQ: You can answer.\nA: She never told me about the heat. Not once, not a call, not a text.\nQ: Where were you in January and February of this year?\nA: I was at my sister's in Arizona from right after New Year's until the end of February. I go every winter.\nQ: Who looked after the property while you were away?\nA: My nephew Danny checks on things if there's a problem.\nQ: While Ms. Whitlock was a tenant, did you ever go inside her unit?\nA: No. I've never been inside her unit while she lived there. I respect people's privacy.\nQ: Did you serve Ms. Whitlock with a notice to vacate?\nA: Yes, a 30-day notice at the beginning of February. Danny taped it to her door.\nQ: Why?\nA: I want to move my granddaughter into that unit.\nQ: When did Ms. Whitlock move out?\nA: Early March.\nQ: Did you do a move-out inspection?\nA: Yes. I did the move-out walkthrough on the 9th -- no, sorry, the 19th. March 19th, a Tuesday.\nQ: What did you find?\nA: Holes in the walls, a broken blind, and the carpet in the bedroom was stained.\nQ: How much was her security deposit?\nA: One month, $1,450.\nQ: How much of it did you return?\nA: None of it. The repairs came to more than that.\nQ: Did you send her an itemized statement?\nA: Yes, by certified mail, within the thirty days.\n",
+  "transcript2": "IN THE DISTRICT COURT OF PORT HALLAM, HOUSING DIVISION\nSHONDA WHITLOCK, Plaintiff, v. VERNON L. ESCOBEDO, Defendant.\nCase No. HD-2024-0516\nCONTINUED DEPOSITION OF VERNON LUIS ESCOBEDO\nTaken January 14, 2025\nAppearances: Rafael Quintero, Esq., Port Hallam Tenant Law Project, for Plaintiff; Joyce Hargrove, Esq., for Defendant\nEXAMINATION BY MR. QUINTERO\n\nQ: Mr. Escobedo, you understand you're still under oath?\nA: Yes.\nQ: When did Ms. Whitlock first move into the Quarry Street unit?\nA: She moved in in the spring of 2020. April, I think.\nQ: And what was she paying?\nA: Fourteen-fifty a month, the same the whole time.\nQ: Tell me about the heating equipment in her unit.\nA: Her own gas furnace. The thermostat's in the living room.\nQ: Did you do any work on that heating system while she lived there?\nA: Yes. I replaced the thermostat in her living room myself in November of 2023. The old one was sticking.\nQ: Between December 2023 and February 2024, did you hear from Ms. Whitlock about the heat?\nA: She texted me in December that the heat was out, and I told her I'd get to it. I figured it was the pilot light.\nQ: Did you get to it?\nA: Danny went over in January and relit the pilot.\nQ: Who handles snow removal at the property?\nA: I do. Every time it snowed in January, I was out there shoveling the walk and salting the steps myself, six in the morning.\nQ: Did you serve her with a notice to vacate?\nA: In February. A 30-day notice. Danny taped it to her door.\nQ: What was the reason for the notice?\nA: My granddaughter needed a place to live.\nQ: When did you do the move-out inspection?\nA: The walkthrough was Saturday, March 9th, the day after she turned in her keys.\nQ: What condition was the unit in?\nA: Wall damage, a broken blind, a stained bedroom carpet.\nQ: How much of the deposit did you return?\nA: None. The repairs ran over the deposit.\nQ: Did you send her an itemization?\nA: Certified mail, within thirty days.\nQ: Is there anything you want to correct from your July testimony?\nA: No.\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "She never told me about the heat. Not once",
+      "t2": "She texted me in December that the heat was out",
+      "why": "He first swore the tenant never told him about the heat, then admitted she texted him in December that it was out."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "no, sorry, the 19th. March 19th, a Tuesday",
+      "t2": "The walkthrough was Saturday, March 9th, the day after she turned in her keys",
+      "why": "After correcting himself, he fixed the walkthrough on Tuesday, March 19; in the second deposition he put it on Saturday, March 9."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I was at my sister's in Arizona from right after New Year's",
+      "t2": "Every time it snowed in January, I was out there shoveling the walk",
+      "why": "He could not have shoveled the Quarry Street walk at every January snowfall while staying in Arizona from just after New Year's through February."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I've never been inside her unit while she lived there",
+      "t2": "I replaced the thermostat in her living room myself in November of 2023",
+      "why": "Replacing the thermostat in her living room during her tenancy required him to be inside her unit."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "The rent was $1,450 a month. I never raised it",
+      "t2": "Fourteen-fifty a month, the same the whole time",
+      "why": "'Fourteen-fifty' is the same $1,450 rent, and both answers say it never changed."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "She lived there about four years",
+      "t2": "She moved in in the spring of 2020. April, I think",
+      "why": "A spring 2020 move-in and an early-March 2024 move-out is about four years; the answers agree."
+    }
+  ]
+}

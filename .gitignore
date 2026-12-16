@@ -10,10 +10,13 @@ coverage/
 .DS_Store
 Thumbs.db
 next-env.d.ts
+*.tsbuildinfo
 
 .agents/
 skills-lock.json
 .vinext/
 .cloudflare/
+.vitest/
 
-.cloudflare/
+# Eval run outputs
+eval/results/

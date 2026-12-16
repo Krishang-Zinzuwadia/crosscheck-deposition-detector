@@ -92,7 +92,7 @@ function compareActiveFindings(a: AnalyzedFinding, b: AnalyzedFinding): number {
   if (a.finalType !== b.finalType) {
     return a.finalType === 'DIRECT' ? -1 : 1;
   }
-  const baseDiff = b.confidence.baseScore - a.confidence.baseScore;
+  const baseDiff = b.confidence.rawTotal - a.confidence.rawTotal;
   if (Math.abs(baseDiff) > 1e-6) {
     return baseDiff;
   }
@@ -104,7 +104,7 @@ function compareSuppressedFindings(a: AnalyzedFinding, b: AnalyzedFinding): numb
   if (scoreDiff !== 0) {
     return scoreDiff;
   }
-  const baseDiff = b.confidence.baseScore - a.confidence.baseScore;
+  const baseDiff = b.confidence.rawTotal - a.confidence.rawTotal;
   if (Math.abs(baseDiff) > 1e-6) {
     return baseDiff;
   }
@@ -120,10 +120,14 @@ function compareSuppressedFindings(a: AnalyzedFinding, b: AnalyzedFinding): numb
  * - Stage 1: Multi-format legal transcript parsing, metadata & elapsed time
  * - Stage 2 validation: Strict Zod enforcement (zero LLM confidence fields)
  *   with automatic Local Heuristic extraction when candidates are omitted
- * - Stage 3: Verbatim quote grounding, epistemic hedging, temporal/numeric
- *   interval tolerance, polarity/antonym analysis, scope alignment, 8-rule
- *   symbolic adjudication, Defense Reconciler stress-testing, and 6-factor
- *   explainable confidence scoring
+ * - Stage 3: for each candidate the model proposed, the narrow deterministic
+ *   checks (quote grounding, hedging, time/figure overlap, opposite wording,
+ *   question scope); then the adjudicator (adjudicator.ts) applies its rules in
+ *   order, and the first that applies sets the final type; then confidence.ts
+ *   takes the starting point for that type and adds visible point adjustments,
+ *   kept within the type's range. Opposing counsel's review (live, or a
+ *   rule-based stand-in) is attached; a live one can cost points but never
+ *   changes the type.
  * - Stage 4: Partitioned & ranked `AnalysisReport` with full audit telemetry
  */
 export function runVerificationPipeline(input: PipelineInput): AnalysisReport {
@@ -238,6 +242,8 @@ export function runVerificationPipeline(input: PipelineInput): AnalysisReport {
       decision: classification,
       defenseRebuttal: liveRebuttal,
       isLiveDefenseRebuttal: liveRebuttal !== null,
+      t1Question: t1ContextQuestion,
+      t2Question: t2ContextQuestion,
     });
 
     return {

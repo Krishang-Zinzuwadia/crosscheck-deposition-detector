@@ -5,6 +5,7 @@ import type {
   ParsedFileResponse,
   SampleCase,
 } from '@/engine/types';
+import { LIMIT_PHRASE } from '@/lib/limits';
 
 export interface ApiKeysOptions {
   openAiKey?: string;
@@ -115,12 +116,13 @@ export async function fetchCases(): Promise<SampleCase[]> {
 }
 
 /**
- * Runs the 4-stage neuro-symbolic contradiction detection pipeline on two transcripts.
- * Optional session-only API keys are forwarded via dedicated request headers and never persisted.
+ * Compares two depositions. Optional session-only API keys are forwarded via
+ * dedicated request headers and never persisted.
  */
 export async function analyzeDepositions(
   payload: AnalyzePayload,
   apiKeys?: ApiKeysOptions,
+  signal?: AbortSignal,
 ): Promise<AnalysisReport> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -141,12 +143,60 @@ export async function analyzeDepositions(
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
+    signal,
   });
 
   return parseJsonResponse<AnalysisReport>(
     response,
-    'Deposition analysis failed. Please check your transcripts or engine settings.',
+    'The comparison could not be completed. Please try again.',
   );
+}
+
+export interface DisplayError {
+  message: string;
+  /** One plain sentence on what to do next, when there is something useful to say. */
+  hint: string | null;
+  /** True when entering or changing an API key would help. */
+  keyRelated: boolean;
+}
+
+/** Turns any thrown value into text a reader can act on, keeping the API's own message. */
+export function describeError(err: unknown): DisplayError {
+  if (err instanceof ApiClientError) {
+    switch (err.code) {
+      case 'INVALID_API_KEY':
+        return { message: err.message, hint: 'Check the API key, or enter a different one.', keyRelated: true };
+      case 'MISSING_API_KEY':
+        // The server's own message for this names settings files; say it plainly instead.
+        return {
+          message: 'CrossCheck has no AI key to use for this comparison.',
+          hint: 'Enter an Anthropic or OpenAI key for this session, or ask whoever set up CrossCheck to add one.',
+          keyRelated: true,
+        };
+      case 'QUOTA_EXCEEDED':
+        return { message: err.message, hint: 'The AI account has run out of credit. Add credit or use a different key.', keyRelated: true };
+      case 'RATE_LIMITED':
+        return { message: err.message, hint: 'Wait a minute, then compare again.', keyRelated: false };
+      case 'TRUNCATED':
+        return { message: err.message, hint: 'Try shorter excerpts, for example the relevant pages only.', keyRelated: false };
+      case 'VALIDATION_ERROR':
+        return { message: `Each deposition needs at least 20 characters, and can be ${LIMIT_PHRASE}.`, hint: null, keyRelated: false };
+      default:
+        return { message: err.message, hint: null, keyRelated: false };
+    }
+  }
+  if (err instanceof TypeError) {
+    return {
+      message: 'CrossCheck could not reach its server.',
+      hint: 'Check that the app is still running, then try again.',
+      keyRelated: false,
+    };
+  }
+  return {
+    message: err instanceof Error ? err.message : 'Something went wrong.',
+    hint: null,
+    keyRelated: false,
+  };
 }
 
 /**

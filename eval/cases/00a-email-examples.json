@@ -1,0 +1,27 @@
+{
+  "id": "00a-email-examples",
+  "title": "Smoke: prompt examples (home all night / sleep at 10 / delivery time)",
+  "format": "qa-colon",
+  "transcript1": "DEPOSITION OF JOHN REED - January 10, 2024\nQ: Where were you on the night of the fire?\nA: I was home all night.\nQ: What time did you go to bed?\nA: I went to sleep at 10.\nQ: When did the delivery arrive?\nA: It came around 8.",
+  "transcript2": "DEPOSITION OF JOHN REED - June 2, 2024\nQ: Where were you on the night of the fire?\nA: I stepped out around 7 to get gas, then came back.\nQ: Were you awake when the alarm went off at 11:30?\nA: Yes, I was up until midnight watching the game.\nQ: When did the delivery arrive?\nA: The receipt says 8:05.",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "I was home all night.",
+      "t2": "I stepped out around 7",
+      "why": "Home all night vs. left the house around 7: the same evening, incompatible on their face."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I went to sleep at 10.",
+      "t2": "I was up until midnight",
+      "why": "Both can be read alone; only the ordinary fact that a sleeping person is not \"up\" makes them conflict."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "It came around 8.",
+      "t2": "The receipt says 8:05.",
+      "why": "\"Around 8\" comfortably covers 8:05; normal approximation."
+    }
+  ]
+}

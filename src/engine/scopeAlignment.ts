@@ -8,6 +8,9 @@ interface ExtractedTerms {
 interface ScopeShiftCheckResult {
   readonly detected: boolean;
   readonly detail: string | null;
+  readonly kind?: 'role' | 'location' | 'modality';
+  /** true: the later question is a narrower version of the first; false: broader; null: neither. */
+  readonly laterNarrower?: boolean | null;
 }
 
 const STOPWORDS = new Set<string>([
@@ -439,6 +442,35 @@ const INDIRECT_AWARENESS_TERMS: readonly string[] = [
   "cc'd",
 ];
 
+const AWARENESS_DENIAL_TERMS: readonly string[] = [
+  ...INDIRECT_AWARENESS_TERMS,
+  'heard of',
+  'know who',
+  'knew who',
+  'never heard',
+];
+
+/**
+ * Whether an answer already speaks to the broader of two question scopes, so
+ * an absolute answer covers a broader later question too. Asked "had you met
+ * him?", "I'd never heard of him" also denies knowing of him; asked about "the
+ * warehouse", "I don't even know where that is" says nothing about the area.
+ */
+/** questionScopeMatch at or above this means the two questions asked about the same thing. */
+export const SAME_QUESTION_THRESHOLD = 0.75;
+
+export function answerCoversBroaderScope(
+  answer: string,
+  kind: ScopeAlignmentAnalysis['scopeShiftKind'],
+): boolean {
+  const text = answer.toLowerCase();
+  const mentions = (terms: readonly string[]) =>
+    terms.some((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text));
+  if (kind === 'modality') return mentions(AWARENESS_DENIAL_TERMS);
+  if (kind === 'location') return mentions(GENERAL_LOCATION_TERMS);
+  return false;
+}
+
 const OFFICIAL_ROLE_TERMS: readonly string[] = [
   'department chair',
   'chief executive',
@@ -617,13 +649,17 @@ function detectScopeShift(text1: string, text2: string): ScopeShiftCheckResult {
   if (t1Official.length > 0 && t1Personal.length === 0 && t2Personal.length > 0 && t2Official.length === 0) {
     return {
       detected: true,
-      detail: `Role/capacity scope shift ('${t1Official[0]}' vs '${t2Personal[0]}')`,
+      kind: 'role',
+      laterNarrower: null,
+      detail: `one question was about an official role ('${t1Official[0]}'), the other about personal dealings ('${t2Personal[0]}')`,
     };
   }
   if (t2Official.length > 0 && t2Personal.length === 0 && t1Personal.length > 0 && t1Official.length === 0) {
     return {
       detected: true,
-      detail: `Role/capacity scope shift ('${t1Personal[0]}' vs '${t2Official[0]}')`,
+      kind: 'role',
+      laterNarrower: null,
+      detail: `one question was about personal dealings ('${t1Personal[0]}'), the other about an official role ('${t2Official[0]}')`,
     };
   }
 
@@ -636,13 +672,17 @@ function detectScopeShift(text1: string, text2: string): ScopeShiftCheckResult {
   if (t1Specific.length > 0 && t2General.length > 0 && !t2Specific.some((s) => t1Specific.includes(s))) {
     return {
       detected: true,
-      detail: `Specific-to-general location scope shift ('${t1Specific[0]}' vs '${t2General[0]}')`,
+      kind: 'location',
+      laterNarrower: false,
+      detail: `one question named a specific place ('${t1Specific[0]}'), the other a general area ('${t2General[0]}')`,
     };
   }
   if (t2Specific.length > 0 && t1General.length > 0 && !t1Specific.some((s) => t2Specific.includes(s))) {
     return {
       detected: true,
-      detail: `Specific-to-general location scope shift ('${t1General[0]}' vs '${t2Specific[0]}')`,
+      kind: 'location',
+      laterNarrower: true,
+      detail: `one question was about a general area ('${t1General[0]}'), the other a specific place ('${t2Specific[0]}')`,
     };
   }
 
@@ -655,13 +695,17 @@ function detectScopeShift(text1: string, text2: string): ScopeShiftCheckResult {
   if (t1Verbal.length > 0 && t1Visual.length === 0 && t2Visual.length > 0 && t2Verbal.length === 0) {
     return {
       detected: true,
-      detail: `Modality scope shift ('${t1Verbal[0]}' vs '${t2Visual[0]}')`,
+      kind: 'modality',
+      laterNarrower: null,
+      detail: `one question was about being told ('${t1Verbal[0]}'), the other about seeing ('${t2Visual[0]}')`,
     };
   }
   if (t2Verbal.length > 0 && t2Visual.length === 0 && t1Visual.length > 0 && t1Verbal.length === 0) {
     return {
       detected: true,
-      detail: `Modality scope shift ('${t1Visual[0]}' vs '${t2Verbal[0]}')`,
+      kind: 'modality',
+      laterNarrower: null,
+      detail: `one question was about seeing ('${t1Visual[0]}'), the other about being told ('${t2Verbal[0]}')`,
     };
   }
 
@@ -678,7 +722,9 @@ function detectScopeShift(text1: string, text2: string): ScopeShiftCheckResult {
   ) {
     return {
       detected: true,
-      detail: `Modality scope shift ('${t1DirectMeet[0]}' vs '${t2Indirect[0]}')`,
+      kind: 'modality',
+      laterNarrower: false,
+      detail: `one question was about meeting in person ('${t1DirectMeet[0]}'), the other about indirect contact ('${t2Indirect[0]}')`,
     };
   }
   if (
@@ -689,7 +735,9 @@ function detectScopeShift(text1: string, text2: string): ScopeShiftCheckResult {
   ) {
     return {
       detected: true,
-      detail: `Modality scope shift ('${t1Indirect[0]}' vs '${t2DirectMeet[0]}')`,
+      kind: 'modality',
+      laterNarrower: true,
+      detail: `one question was about indirect contact ('${t1Indirect[0]}'), the other about meeting in person ('${t2DirectMeet[0]}')`,
     };
   }
 
@@ -826,6 +874,8 @@ export function analyzeScopeAlignment(
     entityTopicOverlap,
     scopeShiftDetected: shiftResult.detected,
     scopeShiftDetail: shiftResult.detail,
+    scopeShiftKind: shiftResult.kind ?? null,
+    laterQuestionNarrower: shiftResult.laterNarrower ?? null,
     questionScopeMatch,
     scopeScore,
   };

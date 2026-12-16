@@ -131,7 +131,7 @@ async function parsePdfBuffer(
     );
   } finally {
     if (pdf) {
-      await pdf.destroy();
+      await pdf.cleanup();
     }
   }
 }

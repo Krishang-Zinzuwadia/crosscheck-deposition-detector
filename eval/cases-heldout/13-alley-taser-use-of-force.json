@@ -1,0 +1,45 @@
+{
+  "id": "13-alley-taser-use-of-force",
+  "title": "Kessling v. City of Harrow: patrol officer on an alley Taser deployment",
+  "format": "mixed",
+  "transcript1": "                                                          Page 1\n 1                 UNITED STATES DISTRICT COURT\n 2\n 3   ANDRE KESSLING,                    )\n 4                   Plaintiff,         )\n 5           vs.                        )   Civil Action No. 24-cv-01452\n 6   CITY OF HARROW and OFFICER         )\n 7   DANIEL R. STRICKLAND,              )\n 8                   Defendants.        )\n 9\n10       DEPOSITION OF OFFICER DANIEL ROSS STRICKLAND\n11                 Taken February 4, 2025\n12\n13   APPEARANCES:\n14     For the Plaintiff:  Folasade Adeyemi, Adeyemi Civil Rights Law\n15     For the Defendants: Brian Holloway, Assistant City Attorney\n16\n17            DANIEL ROSS STRICKLAND, having been first duly\n18       sworn, testified as follows:\n19                         EXAMINATION\n20       BY MS. ADEYEMI:\n21         Q.   Please state your name and your rank.\n22         A.   Daniel Ross Strickland. Patrol officer with the\n23    Harrow City Police Department.\n24         Q.   How long have you been a police officer?\n25         A.   I've been with Harrow PD about nine years. All of it\n\n                                                          Page 2\n 1    on patrol.\n 2         Q.   Were you on duty on June 27th, 2024?\n 3         A.   Yes. Second shift, three to eleven.\n 4         Q.   Who was your partner that day?\n 5         A.   My partner that shift was Officer Lyle Brandvold.\n 6         Q.   What call did you respond to?\n 7         A.   A report of a man trying car door handles behind the\n 8    laundromat on Marsh Avenue.\n 9         Q.   Describe the lighting conditions when you arrived.\n10         A.   It was already dark out. The streetlights were on,\n11    and that alley isn't well lit.\n12         Q.   Before that day, had you ever had any contact with\n13    Andre Kessling?\n14         A.   No. I'd never dealt with him before that day. Never\n15    seen him.\n16         Q.   What happened when you approached him?\n17         A.   I told him to show me his hands. He turned and\n18    walked away.\n19         Q.   What did you do next?\n20         A.   I followed him and told him to stop. He spun around\n21    toward me.\n22         Q.   And then what happened?\n23               MR. HOLLOWAY:  Objection, form.\n24         Q.   You can answer.\n25         A.   He swung at me first, a closed fist. I ducked and it\n\n                                                          Page 3\n 1    missed.\n 2         Q.   What force did you use in response?\n 3         A.   I deployed my Taser one time. One cycle. He went\n 4    down.\n 5         Q.   Did Officer Brandvold use any force?\n 6         A.   He helped me cuff him. That's all.\n 7         Q.   Was Mr. Kessling injured?\n 8         A.   He hit his head on the pavement when he went down.\n 9    He had a cut over his eye.\n10         Q.   Was your body-worn camera activated?\n11         A.   Yes, when I got out of the car.\n12         Q.   Was Mr. Kessling charged?\n13         A.   Assault on an officer and resisting. I understand\n14    the charges were later dropped.\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n",
+  "transcript2": "UNITED STATES DISTRICT COURT\nANDRE KESSLING, Plaintiff, v. CITY OF HARROW and OFFICER DANIEL R. STRICKLAND, Defendants.\nCivil Action No. 24-cv-01452\nCONTINUED DEPOSITION OF OFFICER DANIEL ROSS STRICKLAND\nTaken August 12, 2025\nAppearances: Folasade Adeyemi, Esq., for Plaintiff; Brian Holloway, Assistant City Attorney, for Defendants\nEXAMINATION BY MS. ADEYEMI\n\nQ: Officer Strickland, you understand you're still under oath?\nA: Yes, ma'am.\nQ: When did you join the Harrow City Police Department?\nA: I joined the department in August of 2015.\nQ: Who were you working with on June 27th of last year?\nA: I was riding with Lyle Brandvold, same as most of that year.\nQ: What time did you get to the alley?\nA: It was about 6:30 in the evening, last week of June. Maybe a few minutes after.\nQ: When you first saw the man in the alley, did you know who he was?\nA: Yes. I recognized him right away from a traffic stop I made on him that April.\nQ: In your own words, walk us through what happened from the time you got out of the car.\nA: We got out and I told him to show me his hands. He turned and started walking away from us, toward the dumpsters. I caught up to him and grabbed his right wrist. He never actually swung at me. He pulled his arm away when I grabbed his wrist, and he turned toward me, and I felt like he was about to fight. I stepped back and I cycled the Taser twice. The first one didn't get good contact, I think one probe caught his jacket. The second one took him down, and he hit his head on the pavement. Brandvold and I cuffed him and I called for medics.\nQ: Did you review your incident report before today?\nA: Yes, I read it last week.\nQ: Was your body camera on during the encounter?\nA: Yes, for the whole contact.\nQ: What injuries did Mr. Kessling have?\nA: A cut over his left eye from hitting the pavement.\nQ: Did he receive medical treatment?\nA: Medics cleaned it up at the scene. He refused transport.\nQ: Was he charged?\nA: Yes, but the DA dropped it.\nQ: Have you been disciplined in connection with this incident?\nMR. HOLLOWAY: Objection, relevance. You can answer.\nA: No. Internal Affairs cleared it.\nQ: How many times have you deployed a Taser in your career?\nA: Maybe four or five times in total.\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "He swung at me first, a closed fist",
+      "t2": "He never actually swung at me",
+      "why": "He first swore Kessling threw a punch at him, then testified Kessling never swung at him."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "I deployed my Taser one time. One cycle",
+      "t2": "I cycled the Taser twice. The first one didn't get good contact",
+      "why": "He first said he used one Taser cycle, then said he cycled it twice."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "It was already dark out. The streetlights were on",
+      "t2": "It was about 6:30 in the evening, last week of June",
+      "why": "In late June the sun does not set until well after 8 p.m., so it would not have been dark with streetlights on at about 6:30 p.m."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "I'd never dealt with him before that day",
+      "t2": "I recognized him right away from a traffic stop I made on him that April",
+      "why": "Having personally conducted a traffic stop on Kessling that April, he had dealt with him before the June encounter."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "I've been with Harrow PD about nine years",
+      "t2": "I joined the department in August of 2015",
+      "why": "August 2015 to February 2025 is about nine and a half years, consistent with 'about nine years'."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "My partner that shift was Officer Lyle Brandvold",
+      "t2": "I was riding with Lyle Brandvold, same as most of that year",
+      "why": "Both answers identify the same partner; the second is a rephrasing with added context."
+    }
+  ]
+}

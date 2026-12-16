@@ -1,0 +1,45 @@
+{
+  "id": "01-pawnshop-alibi",
+  "title": "State v. Hale: alibi witness Renata Solis",
+  "format": "qa-colon",
+  "transcript1": "IN THE CIRCUIT COURT IN AND FOR TALLOWAY COUNTY, FLORIDA\nSTATE OF FLORIDA v. MARCUS DEVON HALE\nCase No. 2024-CF-003318\nDEPOSITION OF RENATA SOLIS\nTaken November 14, 2024, at the Office of the State Attorney, Talloway County Courthouse Annex\nAppearances: Gregory Lusk, Assistant State Attorney, for the State; Monica Abernathy, Esq., for the Defendant\nEXAMINATION BY MR. LUSK\n\nQ: Please state your full name for the record and spell your last name.\nA: Renata Solis. S-O-L-I-S.\nQ: Ms. Solis, where do you currently live?\nA: The Bayview Terrace apartments on Orchard Road, unit 2C. I've been there about three years.\nQ: Where do you work?\nA: At Sweet Crumb Bakery on Main Street. I'm the opener, so I'm in at five most mornings.\nQ: How do you know Marcus Hale?\nA: We've been seeing each other on and off for about two years.\nQ: I want to direct your attention to the evening of Saturday, October 12th of this year. Do you remember that evening?\nA: Yes. It was the Saturday right after payday, October 12th. That's how I keep it straight.\nQ: Did you see Mr. Hale that evening?\nA: Yes. He came over to my apartment around nine, after his shift at the box plant.\nQ: Who else was at your apartment that evening?\nA: Nobody. It was just the two of us the whole night.\nQ: Did you eat dinner?\nA: We ordered a pizza from Gino's around nine-thirty.\nQ: What did you do the rest of the evening?\nA: Watched TV on the couch. Just a regular night in.\nQ: Did Mr. Hale leave your apartment at any point that night?\nMS. ABERNATHY: Objection, form.\nQ: You can answer.\nA: No. He didn't leave my apartment at all that night, not once, until I left for work.\nQ: How can you be sure of that?\nA: My front door has a deadbolt that bangs really loud. I'd have heard it.\nQ: What time did you go to bed?\nA: Around midnight. I had to be up at four.\nQ: Where did Mr. Hale sleep?\nA: On the couch. He snores, so that's where he ends up.\nQ: Where was Mr. Hale when you left for work the next morning?\nA: He was still asleep on the couch when I left for the bakery.\nQ: Are you familiar with Delgado's Pawn and Jewelry on Fifth Street?\nA: I've driven past it. That's about it.\nQ: Did Mr. Hale ever talk to you about Delgado's?\nA: No, never.\nQ: Has anyone asked you to say that Mr. Hale was with you that night?\nA: No. Nobody asked me to say anything. I'm just telling what happened.\nQ: When did you first talk to law enforcement about this?\nA: A detective called me maybe a week after Marcus got arrested. I told him the same thing I'm telling you.\nQ: Have you ever been convicted of a felony or a crime of dishonesty?\nA: No.\nMR. LUSK: Nothing further at this time.\n",
+  "transcript2": "IN THE CIRCUIT COURT IN AND FOR TALLOWAY COUNTY, FLORIDA\nSTATE OF FLORIDA v. MARCUS DEVON HALE\nCase No. 2024-CF-003318\nCONTINUED DEPOSITION OF RENATA SOLIS\nTaken April 22, 2025\nAppearances: Gregory Lusk, Assistant State Attorney, for the State; Monica Abernathy, Esq., for the Defendant\nEXAMINATION BY MR. LUSK\n\nQ: Ms. Solis, you understand you're still under oath, the same as when we spoke in November?\nA: Yes, I understand.\nQ: Are you still living on Orchard Road?\nA: Yes, same apartment, 2C.\nQ: Still working at the bakery?\nA: Yes. Still opening at Sweet Crumb.\nQ: Let's go back to the night Delgado's was broken into. What time did Mr. Hale show up at your place?\nA: Five or ten minutes after nine. He came straight from the box plant.\nQ: What did the two of you have to eat?\nA: We got a large pepperoni from Gino's, delivered.\nQ: And what were you doing while you ate?\nA: Eating and watching the Super Bowl. Marcus had fifty dollars riding on it with his brother.\nQ: Besides you and Mr. Hale, was anyone else in the apartment that night?\nA: My cousin Yesenia was staying with me that week, so she was there too. She was mostly in the back bedroom.\nQ: Between nine o'clock and the time you fell asleep, did Mr. Hale ever step out of the apartment?\nMS. ABERNATHY: Objection. Asked and answered at the first deposition.\nQ: You can answer.\nA: He ran out to the QuikWay around eleven for cigarettes. He was gone maybe twenty minutes.\nQ: What time did you fall asleep?\nA: Around midnight, same as always on a work night.\nQ: How did you get to the bakery the next morning?\nA: Marcus drove me in around 4:30, because my car was in the shop that week.\nQ: Has anyone talked with you about your testimony since November?\nA: Just Ms. Abernathy, to tell me the date for today.\nQ: Has Mr. Hale discussed this case with you?\nA: He told me to tell the truth. That's all.\nQ: Are you and Mr. Hale still seeing each other?\nA: We're on a break right now.\nMR. LUSK: That's all I have.\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "He didn't leave my apartment at all that night, not once",
+      "t2": "He ran out to the QuikWay around eleven for cigarettes",
+      "why": "She first swore Hale never left her apartment that night, then testified he went out to a store around eleven."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "It was just the two of us the whole night",
+      "t2": "My cousin Yesenia was staying with me that week, so she was there too",
+      "why": "She first said only she and Hale were in the apartment, then said her cousin was there as well."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "He was still asleep on the couch when I left for the bakery",
+      "t2": "Marcus drove me in around 4:30, because my car was in the shop",
+      "why": "If Hale drove her to the bakery, he could not have been asleep on her couch when she left for work."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "It was the Saturday right after payday, October 12th",
+      "t2": "watching the Super Bowl. Marcus had fifty dollars riding on it",
+      "why": "The Super Bowl is played in February, so she could not have been watching it live, with Hale betting on it, on the October 12 night she identified."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "He came over to my apartment around nine, after his shift",
+      "t2": "Five or ten minutes after nine. He came straight from the box plant",
+      "why": "'Around nine' and 'five or ten minutes after nine' describe the same arrival within ordinary estimating tolerance."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "We ordered a pizza from Gino's around nine-thirty",
+      "t2": "We got a large pepperoni from Gino's, delivered",
+      "why": "The second answer only adds compatible detail about the same pizza order."
+    }
+  ]
+}

@@ -185,8 +185,21 @@ const ABSOLUTIST_PHRASES: readonly string[] = [
   'without stepping out',
   'all evening',
   'all night',
-  'the entire time',
-  'the whole time',
+  'all day',
+  'all morning',
+  'all afternoon',
+  'the entire',
+  'the whole',
+  'continuously',
+  'at all times',
+  'never once',
+  'not at all',
+  'not a single',
+  'no one',
+  "i'm positive",
+  'i am positive',
+  "i'm certain",
+  'i am certain',
   'every single',
   'without question',
   'never',
@@ -259,11 +272,21 @@ const MEMORY_DISCLAIMER_PHRASES: readonly string[] = [
   'kind of',
 ];
 
+/**
+ * An absolute word the witness is disowning is not an absolute claim:
+ * "I didn't say I'd never been in that area" walks the claim back.
+ */
+function isAssertedAbsolute(text: string, matchStart: number): boolean {
+  const before = text.slice(Math.max(0, matchStart - 40), matchStart);
+  return !/\b(?:didn't|did not|wouldn't|would not|not|never)\s+(?:say|said|saying|claim|claimed|mean|meant)\b[^.;!?]*$/i.test(before);
+}
+
 const PATTERN_SPECS: readonly PatternSpec[] = [
   ...ABSOLUTIST_PHRASES.map((phrase): PatternSpec => ({
     regex: compilePhraseRegex(phrase),
     category: 'ABSOLUTIST',
     impact: ABSOLUTIST_IMPACT,
+    guard: isAssertedAbsolute,
   })),
   ...WEAK_MODAL_PHRASES.map((phrase): PatternSpec => ({
     regex: compilePhraseRegex(phrase),
@@ -388,4 +411,21 @@ export function analyzeHedging(text: string): HedgingAnalysis {
     hedgeCount,
     markers: accepted,
   };
+}
+
+/** "Maybe 10:30" is unsure of the figure; "roughly $50,000" commits to being near it. */
+export const UNSURE_OF_FIGURE: ReadonlySet<string> = new Set(['maybe', 'perhaps']);
+
+/** Doubt about the answer itself, as opposed to approximating a figure ("around 7"). */
+export function isDoubtMarker(m: HedgingAnalysis['markers'][number]): boolean {
+  return (
+    m.category === 'COGNITIVE_HEDGE' ||
+    m.category === 'MEMORY_DISCLAIMER' ||
+    m.category === 'WEAK_MODAL' ||
+    (m.category === 'APPROXIMATOR' && UNSURE_OF_FIGURE.has(m.text.toLowerCase()))
+  );
+}
+
+export function expressesDoubt(h: HedgingAnalysis): boolean {
+  return h.markers.some(isDoubtMarker);
 }

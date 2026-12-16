@@ -1,25 +1,25 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import { Toaster } from 'sonner';
 import './globals.css';
 
-const inter = Inter({
+const uiFont = Source_Sans_3({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-ui',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const textFont = Source_Serif_4({
   subsets: ['latin'],
-  variable: '--font-jetbrains',
-  weight: ['400', '500', '600'],
+  variable: '--font-text',
+  style: ['normal', 'italic'],
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'CrossCheck — Deposition Contradiction Review',
+  title: 'CrossCheck: compare two depositions',
   description:
-    'Deterministic legal deposition contradiction review separating direct contradictions, inferential conflicts, and suppressed false positives.',
+    'Compare a witness’s earlier and later depositions and see where the testimony changed, with page and line citations.',
 };
 
 export default function RootLayout({
@@ -28,21 +28,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="min-h-screen bg-[#09090B] text-[#F4F4F5] font-sans antialiased selection:bg-[#3B82F6]/25 selection:text-[#F4F4F5]">
+    <html lang="en" className={`${uiFont.variable} ${textFont.variable}`}>
+      <body className="min-h-screen bg-ground font-sans text-ink antialiased">
         {children}
         <Toaster
           theme="dark"
-          position="bottom-right"
+          position="bottom-center"
           toastOptions={{
             style: {
-              background: '#141418',
-              border: '1px solid #26262E',
-              color: '#F4F4F5',
-              fontSize: '13px',
+              background: '#17140f',
+              color: '#ede6da',
+              border: '1px solid #3b352e',
+              boxShadow: 'none',
+              fontSize: '15px',
+              fontFamily: 'var(--font-ui), system-ui, sans-serif',
+            },
+            actionButtonStyle: {
+              background: 'transparent',
+              color: '#ede6da',
+              border: '1px solid #3b352e',
+              fontSize: '14px',
+              fontWeight: 600,
             },
           }}
         />

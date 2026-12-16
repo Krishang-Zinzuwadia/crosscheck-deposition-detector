@@ -139,7 +139,7 @@ export const LlmExtractionResponseSchema = z
 export type LlmExtractionResponse = z.infer<typeof LlmExtractionResponseSchema>;
 
 // ============================================================================
-// 3. STAGE 3 DETERMINISTIC VERIFICATION & SCORING TYPES
+// 3. DETERMINISTIC CHECKS, ADJUDICATION RULES & CONFIDENCE LEDGER TYPES
 // ============================================================================
 
 export type QuoteMatchType = 'EXACT' | 'NORMALIZED' | 'FUZZY' | 'UNGROUNDED';
@@ -234,20 +234,24 @@ export interface ScopeAlignmentAnalysis {
   entityTopicOverlap: number; // [0, 1]
   scopeShiftDetected: boolean;
   scopeShiftDetail: string | null;
+  scopeShiftKind: 'role' | 'location' | 'modality' | null;
+  /** The later question asked about less than the first, so an absolute first answer covers it. */
+  laterQuestionNarrower: boolean | null;
   questionScopeMatch: number; // [0, 1]
   scopeScore: number; // [0, 1]
 }
 
+/** The rule in src/engine/adjudicator.ts that decided the final type (checked in this order). */
 export type AdjudicationRuleId =
-  | 'FP-UNGROUNDED'
-  | 'FP-TOLERANCE-OVERLAP'
-  | 'FP-NON-EXCLUSIVE'
-  | 'FP-SAME-POLARITY'
-  | 'INF-TEMPORAL-ESTIMATE'
-  | 'INF-BRIDGING-CHAIN'
-  | 'INF-SCOPE-DEMOTION'
-  | 'DIR-VERIFIED'
-  | 'INF-DEFAULT';
+  | 'FP-QUOTE-NOT-FOUND'
+  | 'FP-WITHIN-ESTIMATE'
+  | 'FP-COMPATIBLE'
+  | 'DIR-SAME-QUESTION-FIGURES'
+  | 'INF-NEEDS-ASSUMPTION'
+  | 'INF-BOTH-ESTIMATES'
+  | 'INF-DIFFERENT-QUESTIONS'
+  | 'DIR-CONFIRMED'
+  | 'DIR-AS-READ';
 
 export interface ClassificationDecision {
   llmCandidateType: ContradictionType;
@@ -258,39 +262,33 @@ export interface ClassificationDecision {
   suppressionCategory: string | null;
 }
 
-export interface ConfidenceFactor {
-  key:
-    | 'grounding'
-    | 'commitment'
-    | 'opposition'
-    | 'scope'
-    | 'directness'
-    | 'precision';
-  label: string;
-  weight: number; // max points out of 100
-  rawScore: number; // [0, 1]
-  weightedPoints: number; // rounded to 1 decimal
-  explanation: string;
-  evidenceTags: string[];
-}
-
-export interface ConfidenceGuardrail {
-  id: string;
-  label: string;
-  beforeScore: number;
-  afterScore: number;
-  reason: string;
+/**
+ * One line of the confidence ledger. Every point that moves a score away from
+ * its starting value is one of these, with the evidence that triggered it.
+ */
+export interface ScoreAdjustment {
+  key: 'quotes' | 'certainty' | 'hedging' | 'confirmed' | 'unconfirmed' | 'question' | 'defense' | 'compatible' | 'flagged';
+  label: string; // plain English, e.g. "Witness spoke in absolutes"
+  points: number; // signed integer
+  detail: string; // the evidence, e.g. '"never" (Deposition 1)'
 }
 
 export type ImpeachmentStrength = 'HIGH' | 'MEDIUM' | 'LOW';
 
+/**
+ * Confidence = starting point for the verified type + adjustments, clamped to
+ * the range allowed for that type. Computed entirely in src/engine/confidence.ts;
+ * the language model never supplies a number.
+ */
 export interface ConfidenceBreakdownResult {
-  baseScore: number; // sum of weightedPoints (0..100, 1 decimal)
-  finalScore: number; // integer 5..98
-  guardrailsApplied: ConfidenceGuardrail[];
-  factors: ConfidenceFactor[];
-  impeachmentStrength: ImpeachmentStrength;
-  impeachmentRationale: string;
+  startingPoint: number;
+  startingReason: string;
+  adjustments: ScoreAdjustment[];
+  rawTotal: number; // startingPoint + sum(adjustments.points)
+  range: { min: number; max: number; reason: string };
+  finalScore: number; // integer, clamp(rawTotal, range.min, range.max)
+  impeachmentStrength: ImpeachmentStrength; // HIGH >= 80, MEDIUM >= 60, else LOW
+  impeachmentRationale: string; // one plain-English sentence for the lawyer
 }
 
 // ============================================================================
@@ -401,9 +399,12 @@ export interface SampleCase {
   transcript2: string;
 }
 
+/** Longest deposition accepted, in characters (roughly 150 transcript pages). */
+export const MAX_TRANSCRIPT_CHARS = 250_000;
+
 export const AnalyzeRequestSchema = z.object({
-  transcript1: z.string().min(20, 'Transcript 1 must be at least 20 characters').max(250_000),
-  transcript2: z.string().min(20, 'Transcript 2 must be at least 20 characters').max(250_000),
+  transcript1: z.string().min(20, 'Transcript 1 must be at least 20 characters').max(MAX_TRANSCRIPT_CHARS),
+  transcript2: z.string().min(20, 'Transcript 2 must be at least 20 characters').max(MAX_TRANSCRIPT_CHARS),
   mode: z.enum(['auto', 'live', 'replay', 'local']).optional().default('auto'),
   provider: z.enum(['auto', 'openai', 'anthropic']).optional().default('auto'),
   enableDefenseReconciler: z.boolean().optional().default(true),

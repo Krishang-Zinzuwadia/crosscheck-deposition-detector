@@ -1,0 +1,33 @@
+{
+  "id": "00b-court-reporter",
+  "title": "Smoke: court-reporter format with page/line numbers, wrapped answers and an objection",
+  "format": "court-reporter",
+  "transcript1": "                                                    Page 14\n 1   Q.   Ms. Alvarez, where were you on the afternoon of\n 2        April 4th?\n 3   A.   I was at my desk on the fourth floor the entire\n 4        afternoon. I never left the building.\n 5   Q.   Did you sign the shipping manifest that day?\n 6             MR. KANE:  Objection, form.\n 7   A.   No. I have never signed a shipping manifest. That\n 8        is not my job.\n 9   Q.   How much cash was in the drawer at close?\n10   A.   About two thousand dollars.\n11   Q.   Who locked up that night?\n12   A.   Derek locked up. He always does.",
+  "transcript2": "                                                    Page 41\n 1   Q.   Ms. Alvarez, let's go back to April 4th. Where\n 2        were you that afternoon?\n 3   A.   I was mostly at my desk. Around three I walked over\n 4        to the loading dock to check on a delivery.\n 5   Q.   And while you were on the loading dock?\n 6   A.   I signed off on the manifest because Derek was out.\n 7   Q.   How much cash was in the drawer at close?\n 8   A.   $1,940, according to the count sheet.\n 9   Q.   Who locked up that night?\n10   A.   I did, since Derek had gone home sick.",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "I have never signed a shipping manifest",
+      "t2": "I signed off on the manifest",
+      "why": "Never signed a manifest vs. signed off on the manifest that day."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "Derek locked up",
+      "t2": "I did, since Derek had gone home sick",
+      "why": "Derek locked up vs. the witness locked up because Derek had gone home."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "at my desk on the fourth floor the entire",
+      "t2": "I walked over",
+      "why": "At her desk the entire afternoon vs. walked over to the loading dock around three."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "About two thousand dollars.",
+      "t2": "$1,940",
+      "why": "\"About two thousand\" covers $1,940; normal approximation."
+    }
+  ]
+}

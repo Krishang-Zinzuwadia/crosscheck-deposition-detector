@@ -1,0 +1,45 @@
+{
+  "id": "10-biotech-trial-readout-trades",
+  "title": "SEC v. Ashgrove: executive's stock sale before a failed trial readout",
+  "format": "qa-period-linenumbers",
+  "transcript1": "                                                          Page 1\n 1                 UNITED STATES DISTRICT COURT\n 2\n 3   SECURITIES AND EXCHANGE           )\n 4   COMMISSION,                       )\n 5                   Plaintiff,        )\n 6           vs.                       )   Civil Action No. 24-cv-03117\n 7   MARTIN PIERCE ASHGROVE,           )\n 8                   Defendant.        )\n 9\n10           DEPOSITION OF MARTIN PIERCE ASHGROVE\n11                  Taken October 22, 2024\n12\n13   APPEARANCES:\n14     For the Plaintiff:  Joanna Fairweather, Division of Enforcement\n15     For the Defendant:  Leon Ostrowski, Ostrowski & Vail\n16\n17            MARTIN PIERCE ASHGROVE, having been first duly\n18       sworn, testified as follows:\n19                         EXAMINATION\n20       BY MS. FAIRWEATHER:\n21         Q.   Please state your full name for the record.\n22         A.   Martin Pierce Ashgrove.\n23         Q.   Mr. Ashgrove, what is your current position?\n24         A.   Vice President of Business Development at Orrin\n25    Therapeutics.\n\n                                                          Page 2\n 1         Q.   How long have you been at Orrin?\n 2         A.   About five years.\n 3         Q.   And before Orrin?\n 4         A.   Eight years in corporate development at Halberd\n 5    Pharma.\n 6         Q.   What is ORN-212?\n 7         A.   Our lead program, a treatment for a rare kidney\n 8    disorder. It was in a Phase 3 trial.\n 9         Q.   Did your job give you access to clinical trial data?\n10         A.   No. I'm on the business side. Clinical data goes to\n11    the clinical team and the CEO.\n12         Q.   Who is Dr. Simon Feld?\n13         A.   Our Chief Medical Officer. He runs clinical\n14    development.\n15         Q.   Before the Phase 3 results were made public, did you\n16    have any information about them?\n17               MR. OSTROWSKI:  Objection, form.\n18         Q.   You may answer.\n19         A.   No. I didn't know anything about the trial results\n20    until the public announcement.\n21         Q.   When was the announcement?\n22         A.   They were announced June 10th, after the close.\n23         Q.   Did you sell Orrin stock before that announcement?\n24         A.   Yes. I sold roughly 20,000 shares of Orrin.\n25         Q.   Why did you sell?\n\n                                                          Page 3\n 1         A.   Personal reasons.\n 2    We needed cash for the down payment on a lake house.\n 3         Q.   When did you place the sell order?\n 4         A.   Saturday morning, June 8th. I did it on my phone at\n 5    my son's soccer game.\n 6         Q.   Through what brokerage?\n 7         A.   Tallis Securities. That's where my vested shares are\n 8    held.\n 9         Q.   Have you ever traded options, in Orrin or any other\n10    company?\n11         A.   No. I've never traded options in my life.\n12         Q.   Did you pre-clear the sale with Orrin's legal\n13    department?\n14         A.   I didn't think I needed to. The trading window was\n15    open.\n16         Q.   Did you discuss the sale with anyone before you made\n17    it?\n18         A.   My wife.\n19\n20\n21\n22\n23\n24\n25\n",
+  "transcript2": "                                                          Page 1\n 1                 UNITED STATES DISTRICT COURT\n 2\n 3   SECURITIES AND EXCHANGE           )\n 4   COMMISSION,                       )\n 5                   Plaintiff,        )\n 6           vs.                       )   Civil Action No. 24-cv-03117\n 7   MARTIN PIERCE ASHGROVE,           )\n 8                   Defendant.        )\n 9\n10       CONTINUED DEPOSITION OF MARTIN PIERCE ASHGROVE\n11                  Taken March 18, 2025\n12\n13   APPEARANCES:\n14     For the Plaintiff:  Joanna Fairweather, Division of Enforcement\n15     For the Defendant:  Leon Ostrowski, Ostrowski & Vail\n16\n17            MARTIN PIERCE ASHGROVE, having been previously\n18       sworn, testified further as follows:\n19                  EXAMINATION (Continued)\n20       BY MS. FAIRWEATHER:\n21         Q.   Mr. Ashgrove, you understand you're under oath?\n22         A.   I do.\n23         Q.   When did you join Orrin?\n24         A.   I started at Orrin on June 10th, 2019.\n25         Q.   Describe your relationship with Dr. Feld.\n\n                                                          Page 2\n 1         A.   We're friendly. Our families have had dinner a few\n 2    times.\n 3         Q.   When was the last time you had dinner with Dr. Feld\n 4    before the ORN-212 announcement?\n 5         A.   June 5th, at Ravel's Steakhouse.\n 6         Q.   What was discussed at that dinner?\n 7               MR. OSTROWSKI:  Objection, form.\n 8         Q.   You can answer.\n 9         A.   At dinner on June 5th,\n10    Feld told me the trial missed its primary endpoint. He was\n11    upset about it.\n12         Q.   How many shares did you sell?\n13         A.   It was 19,750 shares, all of what I held outright.\n14         Q.   Walk me through how you entered the order.\n15         A.   On the Tallis app. A market order.\n16    It filled within a minute of when I put it in.\n17         Q.   Did you have plans to purchase any real estate in\n18    2024?\n19         A.   We'd looked at a lake house on Lake Minnick.\n20    We backed out of the lake house deal in April.\n21         Q.   Did you engage in any other transactions in Orrin\n22    securities in June 2024?\n23         A.   I bought put options on Orrin that same week, as a\n24    hedge.\n25         Q.   How many contracts?\n\n                                                          Page 3\n 1         A.   Fifty contracts. I'd have to check the strike price.\n 2         Q.   Why did you buy them?\n 3               MR. OSTROWSKI:  Objection, form.\n 4         A.   As a hedge on my unvested shares.\n 5         Q.   Did you pre-clear any of these transactions?\n 6         A.   No.\n 7         Q.   Is there anything in your October testimony you wish\n 8    to change?\n 9         A.   I'd like to speak with my counsel before I answer\n10    that.\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n",
+  "expected": [
+    {
+      "type": "DIRECT",
+      "t1": "I didn't know anything about the trial results",
+      "t2": "Feld told me the trial missed its primary endpoint",
+      "why": "He swore he knew nothing of the results before the announcement, then testified the CMO told him on June 5 that the trial had failed."
+    },
+    {
+      "type": "DIRECT",
+      "t1": "I've never traded options in my life",
+      "t2": "I bought put options on Orrin that same week",
+      "why": "He denied ever trading options, then admitted buying put options on Orrin in June 2024."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "Saturday morning, June 8th. I did it on my phone",
+      "t2": "It filled within a minute of when I put it in",
+      "why": "U.S. stock exchanges are closed on Saturdays, so a market order placed Saturday morning could not have filled within a minute."
+    },
+    {
+      "type": "INFERENTIAL",
+      "t1": "We needed cash for the down payment on a lake house",
+      "t2": "We backed out of the lake house deal in April",
+      "why": "Having abandoned the lake-house purchase in April, he could not have sold in June to fund its down payment."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "I sold roughly 20,000 shares of Orrin",
+      "t2": "It was 19,750 shares, all of what I held outright",
+      "why": "19,750 shares is 'roughly 20,000'; the second figure is just more precise."
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "t1": "They were announced June 10th, after the close",
+      "t2": "I started at Orrin on June 10th, 2019",
+      "why": "June 10th attaches to two different events in different years (the 2024 announcement vs. his 2019 start date), so nothing conflicts."
+    }
+  ]
+}

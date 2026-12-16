@@ -80,7 +80,7 @@ describe('Stage 3 — Exact Quote Grounding & Anti-Hallucination Guards', () => 
     expect(result.turnId).toBeNull();
     expect(result.questionLeakage).toBe(false);
     expect(result.transcriptSwap).toBe(false);
-    expect(result.citation).toBe('Ungrounded');
+    expect(result.citation).toBe('Not found in transcript');
   });
 
   it('triggers the Question-Leakage Guard when an attorney Q: line is quoted as witness testimony', () => {
@@ -93,7 +93,7 @@ describe('Stage 3 — Exact Quote Grounding & Anti-Hallucination Guards', () => 
     expect(result.questionLeakage).toBe(true);
     expect(result.transcriptSwap).toBe(false);
     expect(result.verifiedQuote).toBe('');
-    expect(result.citation).toBe('Question Leakage (Excluded)');
+    expect(result.citation).toBe('From a question, not an answer');
   });
 
   it('triggers the Cross-Transcript Swap Guard when a T2 quote is mistakenly assigned to T1', () => {
@@ -105,7 +105,7 @@ describe('Stage 3 — Exact Quote Grounding & Anti-Hallucination Guards', () => 
     expect(result.groundingScore).toBe(0);
     expect(result.transcriptSwap).toBe(true);
     expect(result.questionLeakage).toBe(false);
-    expect(result.citation).toBe('Transcript Swap (Excluded)');
+    expect(result.citation).toBe('From the other deposition');
   });
 
   it('recovers from a misaligned preferredTurnId by scanning all witness turns in the target transcript', () => {
@@ -143,7 +143,7 @@ describe('Stage 3 — Exact Quote Grounding & Anti-Hallucination Guards', () => 
     expect(result.turnId).toBeNull();
   });
 
-  it('grounds multi-line wrapped courtroom answers with formal Page:Line citations (P14:L11–L12)', () => {
+  it('grounds multi-line wrapped courtroom answers with page:line citations (14:11–12)', () => {
     const quote =
       'No, absolutely not. I never authorized any wire transfer to Caymus Holdings.';
     const result = groundQuote(quote, moralesT1, moralesT2, 'T1-Q2');
@@ -154,7 +154,7 @@ describe('Stage 3 — Exact Quote Grounding & Anti-Hallucination Guards', () => 
     expect(result.pageEnd).toBe(14);
     expect(result.lineStart).toBe(11);
     expect(result.lineEnd).toBe(12);
-    expect(result.citation).toBe('P14:L11\u2013L12');
+    expect(result.citation).toBe('14:11\u201312');
     const rawSlice = moralesT1.rawText.slice(result.charStart, result.charEnd);
     expect(rawSlice).toContain('No, absolutely not. I never authorized any');
     expect(rawSlice).toContain('wire transfer to Caymus Holdings.');

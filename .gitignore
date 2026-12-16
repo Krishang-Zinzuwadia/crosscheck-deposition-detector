@@ -10,3 +10,10 @@ coverage/
 .DS_Store
 Thumbs.db
 next-env.d.ts
+
+.agents/
+skills-lock.json
+.vinext/
+.cloudflare/
+
+.cloudflare/

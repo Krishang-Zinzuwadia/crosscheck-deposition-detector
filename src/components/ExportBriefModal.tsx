@@ -669,21 +669,21 @@ export function ExportBriefModal({
                 </span>
               )}
               {isPromoted && (
-                <span className="rounded border border-[#C9A45A]/35 bg-[#C9A45A]/10 px-1.5 py-0.5 font-mono text-[9.5px] text-[#D8B56D]">
+                <span className="rounded border border-[#3B82F6]/35 bg-[#3B82F6]/10 px-1.5 py-0.5 font-mono text-[9.5px] text-[#60A5FA]">
                   Attorney Promoted
                 </span>
               )}
             </div>
-            <h4 className="mt-1.5 font-serif text-[16.5px] font-medium text-[#F2EFE9]">
+            <h4 className="mt-1.5 font-serif text-[16.5px] font-medium text-[#F4F4F5]">
               {ordinal}. {finding.topic}
             </h4>
           </div>
 
-          <div className="shrink-0 rounded-lg border border-[#C9A45A]/35 bg-[#C9A45A]/10 px-2.5 py-1 text-right font-mono tabular-nums">
-            <span className="block text-[9px] uppercase tracking-[0.12em] text-[#C9A45A]">
+          <div className="shrink-0 rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/10 px-2.5 py-1 text-right font-mono tabular-nums">
+            <span className="block text-[9px] uppercase tracking-[0.12em] text-[#3B82F6]">
               Deterministic
             </span>
-            <span className="text-[15px] font-semibold text-[#F3D79B]">
+            <span className="text-[15px] font-semibold text-[#93C5FD]">
               {finding.confidence.finalScore}%
             </span>
           </div>
@@ -692,10 +692,10 @@ export function ExportBriefModal({
         {/* Verbatim Quotes */}
         <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
           <div className="rounded-lg border border-white/[0.07] bg-[#090C13] p-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#C9A45A]/85">
+            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#3B82F6]/85">
               Deposition 1 · {finding.t1Grounding.citation}
             </p>
-            <p className="mt-1.5 font-serif text-[13.5px] italic leading-relaxed text-[#F2EFE9]">
+            <p className="mt-1.5 font-serif text-[13.5px] italic leading-relaxed text-[#F4F4F5]">
               &ldquo;{finding.t1Grounding.verifiedQuote}&rdquo;
             </p>
           </div>
@@ -703,14 +703,14 @@ export function ExportBriefModal({
             <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#93C5FD]/85">
               Deposition 2 · {finding.t2Grounding.citation}
             </p>
-            <p className="mt-1.5 font-serif text-[13.5px] italic leading-relaxed text-[#F2EFE9]">
+            <p className="mt-1.5 font-serif text-[13.5px] italic leading-relaxed text-[#F4F4F5]">
               &ldquo;{finding.t2Grounding.verifiedQuote}&rdquo;
             </p>
           </div>
         </div>
 
         <p className="mt-3 text-[12.5px] leading-relaxed text-[#CBD5E1]">
-          <strong className="font-medium text-[#F2EFE9]">Legal Significance: </strong>
+          <strong className="font-medium text-[#F4F4F5]">Legal Significance: </strong>
           {finding.legalSignificance}
         </p>
 
@@ -725,7 +725,7 @@ export function ExportBriefModal({
                 ? ` → [${finding.inferenceChain.bridgingAssumption}]`
                 : ''}
               {' → '}
-              <strong className="text-[#F2EFE9]">
+              <strong className="text-[#F4F4F5]">
                 {finding.inferenceChain.conflictConclusion}
               </strong>
             </span>
@@ -733,21 +733,21 @@ export function ExportBriefModal({
         )}
 
         {includeFre613 && (
-          <div className="mt-3 rounded-lg border border-[#C9A45A]/20 bg-[#121724] p-3">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A45A]">
+          <div className="mt-3 rounded-lg border border-[#3B82F6]/20 bg-[#121724] p-3">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3B82F6]">
               FRE 613(b) Cross-Examination Script
             </p>
             <ol className="mt-1.5 space-y-1.5 text-[12px] leading-relaxed text-[#CBD5E1]">
               <li>
-                <strong className="text-[#F2EFE9]">1. Commit: </strong>
+                <strong className="text-[#F4F4F5]">1. Commit: </strong>
                 {finding.impeachmentScript.commit}
               </li>
               <li>
-                <strong className="text-[#F2EFE9]">2. Credit: </strong>
+                <strong className="text-[#F4F4F5]">2. Credit: </strong>
                 {finding.impeachmentScript.credit}
               </li>
               <li>
-                <strong className="text-[#F2EFE9]">3. Confront: </strong>
+                <strong className="text-[#F4F4F5]">3. Confront: </strong>
                 {finding.impeachmentScript.confront}
               </li>
             </ol>
@@ -757,7 +757,7 @@ export function ExportBriefModal({
         {includeDefenseRebuttals && (
           <div className="mt-2.5 rounded-lg border border-white/[0.07] bg-[#0B0F18] p-3 text-[12px] leading-relaxed text-[#9BA4B5]">
             <p>
-              <strong className="text-[#D8B56D]">
+              <strong className="text-[#60A5FA]">
                 Anticipated Defense Rebuttal (
                 {finding.defenseRebuttal.reconciliationBasis.replace(/_/g, ' ')}):{' '}
               </strong>
@@ -786,18 +786,18 @@ export function ExportBriefModal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="no-print fixed inset-0 z-50 bg-black/75 backdrop-blur-md" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[95vw] max-w-[1120px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#12100E] text-[#F2EFE9] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[95vw] max-w-[1120px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#111114] text-[#F4F4F5] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
           {/* Champagne top specular accent */}
           <div
             aria-hidden="true"
-            className="no-print pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A45A]/50 to-transparent"
+            className="no-print pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3B82F6]/50 to-transparent"
           />
 
           {/* Header */}
           <div className="no-print flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#C9A45A]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#3B82F6]">
                   <Scales size={13} weight="duotone" />
                   <span>Courtroom Work Product</span>
                 </span>
@@ -805,7 +805,7 @@ export function ExportBriefModal({
                   {excludedSuppressedCount} False Positives Auto-Excluded
                 </span>
               </div>
-              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#F2EFE9]">
+              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#F4F4F5]">
                 Export Courtroom Impeachment Brief
               </Dialog.Title>
               <Dialog.Description className="mt-0.5 text-[12.5px] text-[#9BA4B5]">
@@ -818,7 +818,7 @@ export function ExportBriefModal({
               <button
                 type="button"
                 aria-label="Close export brief modal"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#F2EFE9]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#F4F4F5]"
               >
                 <X size={15} weight="bold" />
               </button>
@@ -828,7 +828,7 @@ export function ExportBriefModal({
           {!report ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
               <FileText size={36} weight="duotone" className="text-[#667085]" />
-              <p className="mt-3 font-serif text-[18px] text-[#F2EFE9]">
+              <p className="mt-3 font-serif text-[18px] text-[#F4F4F5]">
                 No Analysis Report Ready for Export
               </p>
               <p className="mt-1 max-w-md text-[13px] text-[#9BA4B5]">
@@ -841,19 +841,19 @@ export function ExportBriefModal({
               <div className="no-print border-b border-white/[0.07] bg-[#0A0E16] px-5 py-3.5 sm:px-6">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                   {/* Scope Toggle */}
-                  <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#0C0A08] p-1">
+                  <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#09090B] p-1">
                     <button
                       type="button"
                       onClick={() => setScope('ALL_ACTIVE')}
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors',
                         scope === 'ALL_ACTIVE'
-                          ? 'bg-[#171E2E] text-[#F2EFE9] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                          ? 'bg-[#171E2E] text-[#F4F4F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                           : 'text-[#8B95A9] hover:text-[#CBD5E1]',
                       )}
                     >
                       <span>All Active Contradictions</span>
-                      <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10.5px] text-[#C9A45A] tabular-nums">
+                      <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10.5px] text-[#3B82F6] tabular-nums">
                         {allActiveFindings.length}
                       </span>
                     </button>
@@ -863,7 +863,7 @@ export function ExportBriefModal({
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors',
                         scope === 'PINNED_ONLY'
-                          ? 'bg-[#171E2E] text-[#F2EFE9] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                          ? 'bg-[#171E2E] text-[#F4F4F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                           : 'text-[#8B95A9] hover:text-[#CBD5E1]',
                       )}
                     >
@@ -903,7 +903,7 @@ export function ExportBriefModal({
                         className={cn(
                           'inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition-colors',
                           opt.checked
-                            ? 'border-[#C9A45A]/40 bg-[#C9A45A]/[0.10] text-[#F3D79B]'
+                            ? 'border-[#3B82F6]/40 bg-[#3B82F6]/[0.10] text-[#93C5FD]'
                             : 'border-white/[0.08] bg-white/[0.02] text-[#8B95A9] hover:border-white/[0.15] hover:text-[#CBD5E1]',
                         )}
                       >
@@ -911,7 +911,7 @@ export function ExportBriefModal({
                           className={cn(
                             'flex h-3.5 w-3.5 items-center justify-center rounded border transition-colors',
                             opt.checked
-                              ? 'border-[#C9A45A] bg-[#C9A45A] text-[#0C0A08]'
+                              ? 'border-[#3B82F6] bg-[#2563EB] text-zinc-50'
                               : 'border-white/[0.2] bg-transparent',
                           )}
                         >
@@ -933,7 +933,7 @@ export function ExportBriefModal({
                   {/* Brief Masthead */}
                   <div className="border-b border-white/[0.09] pb-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C9A45A]">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#3B82F6]">
                         CrossCheck Courtroom Impeachment Brief
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#6EE7B7]">
@@ -942,7 +942,7 @@ export function ExportBriefModal({
                       </span>
                     </div>
 
-                    <h2 className="mt-2 font-serif text-[24px] font-medium leading-tight text-[#F2EFE9]">
+                    <h2 className="mt-2 font-serif text-[24px] font-medium leading-tight text-[#F4F4F5]">
                       {resolvedTitle}
                     </h2>
 
@@ -969,7 +969,7 @@ export function ExportBriefModal({
                         weight="duotone"
                         className="mx-auto text-[#667085]"
                       />
-                      <p className="mt-2.5 font-serif text-[17px] text-[#F2EFE9]">
+                      <p className="mt-2.5 font-serif text-[17px] text-[#F4F4F5]">
                         {scope === 'PINNED_ONLY'
                           ? 'No findings are pinned for cross-examination yet'
                           : 'No active contradictions in this report'}
@@ -990,7 +990,7 @@ export function ExportBriefModal({
                             weight="duotone"
                             className="text-[#F87171]"
                           />
-                          <h3 className="font-serif text-[18px] font-medium text-[#F2EFE9]">
+                          <h3 className="font-serif text-[18px] font-medium text-[#F4F4F5]">
                             Section I. Direct Contradictions
                           </h3>
                           <span className="rounded border border-[#EF4444]/30 bg-[#EF4444]/10 px-1.5 py-0.5 font-mono text-[10.5px] text-[#FCA5A5] tabular-nums">
@@ -1015,7 +1015,7 @@ export function ExportBriefModal({
                       <section className="space-y-3">
                         <div className="flex items-center gap-2 border-b border-white/[0.07] pb-2">
                           <GitBranch size={16} weight="duotone" className="text-[#FBBF24]" />
-                          <h3 className="font-serif text-[18px] font-medium text-[#F2EFE9]">
+                          <h3 className="font-serif text-[18px] font-medium text-[#F4F4F5]">
                             Section II. Inferential Contradictions
                           </h3>
                           <span className="rounded border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-1.5 py-0.5 font-mono text-[10.5px] text-[#FCD34D] tabular-nums">
@@ -1044,9 +1044,9 @@ export function ExportBriefModal({
                               <SlidersHorizontal
                                 size={16}
                                 weight="duotone"
-                                className="text-[#C9A45A]"
+                                className="text-[#3B82F6]"
                               />
-                              <h3 className="font-serif text-[18px] font-medium text-[#F2EFE9]">
+                              <h3 className="font-serif text-[18px] font-medium text-[#F4F4F5]">
                                 Appendix A. Deterministic 6-Factor Scoring Proof
                               </h3>
                             </div>
@@ -1074,7 +1074,7 @@ export function ExportBriefModal({
                                 {includedFindings.map((finding, idx) => (
                                   <tr key={finding.id}>
                                     <td className="px-3 py-2 text-[#667085]">{idx + 1}</td>
-                                    <td className="max-w-[210px] truncate px-3 py-2 font-sans text-[12px] text-[#F2EFE9]">
+                                    <td className="max-w-[210px] truncate px-3 py-2 font-sans text-[12px] text-[#F4F4F5]">
                                       {finding.topic}
                                     </td>
                                     <td className="px-2.5 py-2 text-[#CBD5E1]">
@@ -1088,7 +1088,7 @@ export function ExportBriefModal({
                                         {getFactorPoints(finding, col.key)}
                                       </td>
                                     ))}
-                                    <td className="px-3 py-2 text-right font-semibold text-[#D8B56D]">
+                                    <td className="px-3 py-2 text-right font-semibold text-[#60A5FA]">
                                       {finding.confidence.baseScore.toFixed(1)} →{' '}
                                       {finding.confidence.finalScore}%
                                     </td>
@@ -1115,12 +1115,12 @@ export function ExportBriefModal({
                   <button
                     type="button"
                     onClick={() => void handleCopyMarkdown()}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121724] px-3.5 text-[12.5px] font-medium text-[#F2EFE9] transition-colors hover:border-[#C9A45A]/45 hover:bg-[#171F30]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121724] px-3.5 text-[12.5px] font-medium text-[#F4F4F5] transition-colors hover:border-[#3B82F6]/45 hover:bg-[#171F30]"
                   >
                     {copiedMarkdown ? (
                       <Check size={15} weight="bold" className="text-[#34D399]" />
                     ) : (
-                      <Copy size={15} weight="regular" className="text-[#C9A45A]" />
+                      <Copy size={15} weight="regular" className="text-[#3B82F6]" />
                     )}
                     <span>{copiedMarkdown ? 'Copied Markdown' : 'Copy Markdown Brief'}</span>
                   </button>
@@ -1128,9 +1128,9 @@ export function ExportBriefModal({
                   <button
                     type="button"
                     onClick={handleDownloadJson}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121724] px-3.5 text-[12.5px] font-medium text-[#F2EFE9] transition-colors hover:border-[#C9A45A]/45 hover:bg-[#171F30]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#121724] px-3.5 text-[12.5px] font-medium text-[#F4F4F5] transition-colors hover:border-[#3B82F6]/45 hover:bg-[#171F30]"
                   >
-                    <DownloadSimple size={15} weight="regular" className="text-[#C9A45A]" />
+                    <DownloadSimple size={15} weight="regular" className="text-[#3B82F6]" />
                     <span>Download JSON Audit Bundle</span>
                   </button>
 
@@ -1138,12 +1138,12 @@ export function ExportBriefModal({
                     type="button"
                     onClick={handlePrintPdf}
                     className={cn(
-                      'inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#C9A45A] px-4 text-[12.5px] font-semibold text-[#0C0A08] transition-colors',
-                      'hover:bg-[#D8B56D] active:bg-[#C6A15D]',
+                      'inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#3B82F6] px-4 text-[12.5px] font-semibold text-[#09090B] transition-colors',
+                      'hover:bg-[#60A5FA] active:bg-[#C6A15D]',
                       'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_22px_-8px_rgba(214,178,110,0.55)]',
                     )}
                   >
-                    <Printer size={15} weight="bold" className="text-[#0C0A08]" />
+                    <Printer size={15} weight="bold" className="text-[#09090B]" />
                     <span>Print / Save as PDF</span>
                   </button>
                 </div>

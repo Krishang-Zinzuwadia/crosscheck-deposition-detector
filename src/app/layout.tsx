@@ -1,19 +1,11 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Newsreader } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Toaster } from 'sonner';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  display: 'swap',
-});
-
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  variable: '--font-newsreader',
-  style: ['normal', 'italic'],
-  weight: ['400', '500', '600'],
   display: 'swap',
 });
 
@@ -25,9 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CrossCheck: Deposition Contradiction Workbench',
+  title: 'CrossCheck — Deposition Contradiction Review',
   description:
-    'Deterministic deposition contradiction review separating direct contradictions, inferential conflicts, and suppressed false positives with auditable confidence scores.',
+    'Deterministic legal deposition contradiction review separating direct contradictions, inferential conflicts, and suppressed false positives.',
 };
 
 export default function RootLayout({
@@ -38,20 +30,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-type="software"
-      data-radius="sharp"
-      className={`dark ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#0C0A08] text-[#F2EFE9] font-sans antialiased selection:bg-[#C9A45A]/25 selection:text-[#FAF5EA]">
+      <body className="min-h-screen bg-[#09090B] text-[#F4F4F5] font-sans antialiased selection:bg-[#3B82F6]/25 selection:text-[#F4F4F5]">
         {children}
         <Toaster
           theme="dark"
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#171411',
-              border: '1px solid #2A2520',
-              color: '#F2EFE9',
+              background: '#141418',
+              border: '1px solid #26262E',
+              color: '#F4F4F5',
               fontSize: '13px',
             },
           }}

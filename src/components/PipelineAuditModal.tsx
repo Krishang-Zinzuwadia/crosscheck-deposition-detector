@@ -76,8 +76,8 @@ function formatExecutionMode(mode: ExecutionMode): {
     case 'deterministic_replay':
       return {
         label: 'Deterministic Replay',
-        dotClass: 'bg-[#C9A45A]',
-        textClass: 'text-[#D8B56D]',
+        dotClass: 'bg-[#3B82F6]',
+        textClass: 'text-[#60A5FA]',
       };
     case 'local_heuristic':
       return {
@@ -130,7 +130,7 @@ function rawScoreToneClass(rawScore: number): string {
     return 'text-[#6EE7B7]';
   }
   if (rawScore >= 0.6) {
-    return 'text-[#F2EFE9]';
+    return 'text-[#F4F4F5]';
   }
   if (rawScore >= 0.35) {
     return 'text-[#FCD34D]';
@@ -183,26 +183,26 @@ export function PipelineAuditModal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[96vw] max-w-[1320px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#12100E] text-[#F2EFE9] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[96vw] max-w-[1320px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#111114] text-[#F4F4F5] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] focus:outline-none">
           {/* Champagne top specular accent */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A45A]/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3B82F6]/50 to-transparent"
           />
 
           {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-6">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#C9A45A]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#3B82F6]">
                   <ShieldCheck size={13} weight="duotone" />
                   <span>Neuro-Symbolic Verification Ledger</span>
                 </span>
-                <span className="rounded border border-[#C9A45A]/25 bg-[#C9A45A]/[0.08] px-1.5 py-0.5 font-mono text-[9.5px] text-[#D8B56D]">
+                <span className="rounded border border-[#3B82F6]/25 bg-[#3B82F6]/[0.08] px-1.5 py-0.5 font-mono text-[9.5px] text-[#60A5FA]">
                   0% LLM Score Pass-Through
                 </span>
               </div>
-              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#F2EFE9]">
+              <Dialog.Title className="mt-1 font-serif text-[21px] font-medium tracking-[-0.015em] text-[#F4F4F5]">
                 Pipeline Audit &amp; Deterministic Override Inspector
               </Dialog.Title>
               <Dialog.Description className="mt-0.5 text-[12.5px] text-[#9BA4B5]">
@@ -216,7 +216,7 @@ export function PipelineAuditModal({
               <button
                 type="button"
                 aria-label="Close pipeline audit inspector"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#F2EFE9]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#9BA4B5] transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-[#F4F4F5]"
               >
                 <X size={15} weight="bold" />
               </button>
@@ -226,7 +226,7 @@ export function PipelineAuditModal({
           {!report || !audit || !modeMeta ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
               <WarningOctagon size={36} weight="duotone" className="text-[#667085]" />
-              <p className="mt-3 font-serif text-[18px] text-[#F2EFE9]">
+              <p className="mt-3 font-serif text-[18px] text-[#F4F4F5]">
                 No Verification Report Available
               </p>
               <p className="mt-1 max-w-md text-[13px] text-[#9BA4B5]">
@@ -261,7 +261,7 @@ export function PipelineAuditModal({
                       <Cpu size={13} weight="duotone" className="shrink-0 text-[#9BA4B5]" />
                       <span
                         title={audit.modelUsed ?? 'Deterministic Engine'}
-                        className="truncate font-mono text-[12px] text-[#F2EFE9]"
+                        className="truncate font-mono text-[12px] text-[#F4F4F5]"
                       >
                         {audit.modelUsed ?? 'Symbolic / Fixture'}
                       </span>
@@ -294,7 +294,7 @@ export function PipelineAuditModal({
                       Total Candidates
                     </p>
                     <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-                      <span className="font-mono text-[20px] font-semibold leading-none text-[#F2EFE9]">
+                      <span className="font-mono text-[20px] font-semibold leading-none text-[#F4F4F5]">
                         {audit.totalCandidatesExtracted}
                       </span>
                       <span className="font-mono text-[10.5px] text-[#7D879B]">
@@ -308,7 +308,7 @@ export function PipelineAuditModal({
                     className={cn(
                       'rounded-xl border px-3 py-2.5 transition-colors',
                       audit.deterministicOverrideCount > 0
-                        ? 'border-[#C9A45A]/50 bg-[#C9A45A]/[0.11] shadow-[0_0_24px_-10px_rgba(214,178,110,0.45),inset_0_1px_0_rgba(214,178,110,0.25)]'
+                        ? 'border-[#3B82F6]/50 bg-[#3B82F6]/[0.11] shadow-[0_0_24px_-10px_rgba(214,178,110,0.45),inset_0_1px_0_rgba(214,178,110,0.25)]'
                         : 'border-white/[0.07] bg-[#101522]',
                     )}
                   >
@@ -316,7 +316,7 @@ export function PipelineAuditModal({
                       className={cn(
                         'font-mono text-[9.5px] uppercase tracking-[0.14em]',
                         audit.deterministicOverrideCount > 0
-                          ? 'text-[#D8B56D]'
+                          ? 'text-[#60A5FA]'
                           : 'text-[#667085]',
                       )}
                     >
@@ -327,13 +327,13 @@ export function PipelineAuditModal({
                         className={cn(
                           'font-mono text-[20px] font-semibold leading-none',
                           audit.deterministicOverrideCount > 0
-                            ? 'text-[#F3D79B]'
+                            ? 'text-[#93C5FD]'
                             : 'text-[#9BA4B5]',
                         )}
                       >
                         {audit.deterministicOverrideCount}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 font-mono text-[10.5px] text-[#C9A45A]">
+                      <span className="inline-flex items-center gap-0.5 font-mono text-[10.5px] text-[#3B82F6]">
                         <Sparkle size={11} weight="duotone" />
                         <span>symbolic</span>
                       </span>
@@ -346,7 +346,7 @@ export function PipelineAuditModal({
                       Pipeline Duration
                     </p>
                     <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                      <span className="font-mono text-[20px] font-semibold leading-none text-[#F2EFE9]">
+                      <span className="font-mono text-[20px] font-semibold leading-none text-[#F4F4F5]">
                         {audit.durationMs < 1000
                           ? `${audit.durationMs}`
                           : (audit.durationMs / 1000).toFixed(2)}
@@ -377,8 +377,8 @@ export function PipelineAuditModal({
                           'rounded-lg border px-2.5 py-1 font-mono text-[11px] transition-colors',
                           filter === tab.id
                             ? tab.id === 'OVERRIDES'
-                              ? 'border-[#C9A45A]/55 bg-[#C9A45A]/15 text-[#F3D79B]'
-                              : 'border-white/[0.2] bg-[#182032] text-[#F2EFE9]'
+                              ? 'border-[#3B82F6]/55 bg-[#3B82F6]/15 text-[#93C5FD]'
+                              : 'border-white/[0.2] bg-[#182032] text-[#F4F4F5]'
                             : 'border-white/[0.07] bg-white/[0.02] text-[#8B95A9] hover:border-white/[0.14] hover:text-[#CBD5E1]',
                         )}
                       >
@@ -399,7 +399,7 @@ export function PipelineAuditModal({
               <div className="min-h-0 flex-1 overflow-auto obsidian-scroll">
                 {filteredFindings.length === 0 ? (
                   <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                    <p className="font-serif text-[16px] text-[#F2EFE9]">
+                    <p className="font-serif text-[16px] text-[#F4F4F5]">
                       No candidates match this filter
                     </p>
                     <p className="mt-1 text-[12.5px] text-[#7D879B]">
@@ -441,13 +441,13 @@ export function PipelineAuditModal({
                               'group transition-colors',
                               onJumpToFinding && 'cursor-pointer',
                               finding.overridden
-                                ? 'bg-[#C9A45A]/[0.045] hover:bg-[#C9A45A]/[0.095]'
+                                ? 'bg-[#3B82F6]/[0.045] hover:bg-[#3B82F6]/[0.095]'
                                 : 'hover:bg-[#131927]',
                             )}
                           >
                             {/* Topic */}
                             <td className="max-w-[260px] px-4 py-3 align-top">
-                              <p className="font-medium leading-snug text-[#F2EFE9] group-hover:text-[#F8E7C1]">
+                              <p className="font-medium leading-snug text-[#F4F4F5] group-hover:text-[#F8E7C1]">
                                 {finding.topic}
                               </p>
                               <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[#7D879B]">
@@ -470,7 +470,7 @@ export function PipelineAuditModal({
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <TypeBadge type={finding.finalType} />
                                 {finding.overridden && (
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-[#C9A45A]/60 bg-[#C9A45A]/20 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#F5DC9F] shadow-[0_0_16px_-2px_rgba(214,178,110,0.65)]">
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-[#3B82F6]/60 bg-[#3B82F6]/20 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#F5DC9F] shadow-[0_0_16px_-2px_rgba(214,178,110,0.65)]">
                                     <Lightning size={10} weight="fill" />
                                     <span>OVERRIDDEN</span>
                                   </span>
@@ -490,7 +490,7 @@ export function PipelineAuditModal({
                                 className={cn(
                                   'inline-block rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-medium',
                                   finding.overridden
-                                    ? 'border-[#C9A45A]/35 bg-[#C9A45A]/10 text-[#D8B56D]'
+                                    ? 'border-[#3B82F6]/35 bg-[#3B82F6]/10 text-[#60A5FA]'
                                     : 'border-white/[0.08] bg-white/[0.03] text-[#CBD5E1]',
                                 )}
                               >
@@ -541,8 +541,8 @@ export function PipelineAuditModal({
                                     finding.finalType === 'FALSE_POSITIVE'
                                       ? 'text-[#94A3B8]'
                                       : finding.confidence.finalScore >= 80
-                                        ? 'text-[#C9A45A]'
-                                        : 'text-[#F2EFE9]',
+                                        ? 'text-[#3B82F6]'
+                                        : 'text-[#F4F4F5]',
                                   )}
                                 >
                                   {finding.confidence.finalScore}%
@@ -566,7 +566,7 @@ export function PipelineAuditModal({
                             {/* Row Jump Icon */}
                             {onJumpToFinding && (
                               <td className="px-3 py-3 text-right align-top">
-                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-[#667085] transition-colors group-hover:border-[#C9A45A]/35 group-hover:bg-[#C9A45A]/10 group-hover:text-[#D8B56D]">
+                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-[#667085] transition-colors group-hover:border-[#3B82F6]/35 group-hover:bg-[#3B82F6]/10 group-hover:text-[#60A5FA]">
                                   <ArrowUpRight size={14} weight="bold" />
                                 </span>
                               </td>
@@ -583,13 +583,13 @@ export function PipelineAuditModal({
               <div className="border-t border-white/[0.08] bg-[#090C13] px-5 py-3.5 sm:px-6">
                 <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px]">
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#C9A45A]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#3B82F6]">
                       <SlidersHorizontal size={13} weight="duotone" />
                       <span>6-Factor Formula:</span>
                     </span>
                     <span className="text-[#CBD5E1]">
                       G(20) + C(22) + O(25) + S(15) + D(10) + P(8) ={' '}
-                      <strong className="text-[#F2EFE9]">100 pts</strong>
+                      <strong className="text-[#F4F4F5]">100 pts</strong>
                     </span>
                   </div>
 
@@ -600,7 +600,7 @@ export function PipelineAuditModal({
                         title={item.detail}
                         className="inline-flex items-center gap-1 rounded border border-white/[0.07] bg-white/[0.025] px-2 py-0.5 font-mono text-[9.5px] text-[#9BA4B5]"
                       >
-                        <span className="text-[#C9A45A]">{item.id}</span>
+                        <span className="text-[#3B82F6]">{item.id}</span>
                         <span className="hidden text-[#667085] xl:inline">· {item.detail}</span>
                       </span>
                     ))}

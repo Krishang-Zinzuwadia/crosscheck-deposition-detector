@@ -33,7 +33,6 @@ interface HighlightRange {
   end: number;
   findingId: string;
   type: AnalyzedFinding['finalType'];
-  confidence: number;
   isSelected: boolean;
 }
 
@@ -58,18 +57,15 @@ function buildLineHighlights(
       end: overlapEnd - line.charStart,
       findingId: f.id,
       type: f.finalType,
-      confidence: f.confidence.finalScore,
       isSelected: f.id === selectedFindingId,
     });
   }
 
-  // Prioritize selected range on overlap
   ranges.sort((a, b) => {
     if (a.start !== b.start) return a.start - b.start;
     return Number(b.isSelected) - Number(a.isSelected);
   });
 
-  // Flatten non-overlapping slices keeping selected spans winning
   const resolved: HighlightRange[] = [];
   for (const r of ranges) {
     const prev = resolved[resolved.length - 1];
@@ -90,190 +86,12 @@ function renderSearchHighlightedText(text: string, query: string): React.ReactNo
   if (parts.length === 1) return text;
   return parts.map((part, idx) =>
     part.toLowerCase() === q.toLowerCase() ? (
-      <mark
-        key={idx}
-        className="bg-[#C9A45A]/30 text-[#FAF5EA] rounded-[2px] px-0.5"
-      >
+      <mark key={idx} className="bg-blue-500/30 text-zinc-50 rounded-[2px] px-0.5">
         {part}
       </mark>
     ) : (
       <span key={idx}>{part}</span>
     )
-  );
-}
-
-interface SinglePaneProps {
-  transcript: ParsedTranscript;
-  side: 't1' | 't2';
-  findings: AnalyzedFinding[];
-  selectedFindingId: string | null;
-  searchQuery: string;
-  showObjections: boolean;
-  scrollRef: React.RefObject<HTMLDivElement | null>;
-  onScroll: () => void;
-  onSelectFinding: (id: string) => void;
-}
-
-function TranscriptColumn({
-  transcript,
-  side,
-  findings,
-  selectedFindingId,
-  searchQuery,
-  showObjections,
-  scrollRef,
-  onScroll,
-  onSelectFinding,
-}: SinglePaneProps) {
-  const dateLabel = transcript.metadata.depositionDate ?? transcript.label;
-  const hasPages = transcript.lines.some((l) => l.pageNumber !== null);
-
-  return (
-    <div className="flex flex-col min-h-0 h-full bg-[#100E0C]">
-      {/* Minimal sticky column header */}
-      <div className="h-9 shrink-0 px-4 border-b border-[#221E1A] bg-[#0E0C0A] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[12px] font-medium text-[#D6D0C6] truncate">
-            {side === 't1' ? 'Deposition 1' : 'Deposition 2'}
-          </span>
-          <span className="text-[12px] text-[#7D776F] truncate">{dateLabel}</span>
-        </div>
-        <span className="font-mono text-[11px] tabular-nums text-[#6E6860] shrink-0">
-          {transcript.totalTurns} Q&amp;A
-          {transcript.totalObjections > 0 ? ` · ${transcript.totalObjections} obj` : ''}
-        </span>
-      </div>
-
-      {/* Certified manuscript body */}
-      <div
-        ref={scrollRef}
-        onScroll={onScroll}
-        className="flex-1 overflow-y-auto thin-scroll px-3 py-3 space-y-0.5"
-      >
-        {transcript.lines.map((line) => {
-          if (line.role === 'OBJECTION' && !showObjections) {
-            return null;
-          }
-
-          const trimmed = line.rawText.trim();
-          if (!trimmed) {
-            return <div key={line.lineNumber} className="h-2.5" aria-hidden="true" />;
-          }
-
-          if (line.role === 'HEADER') {
-            return (
-              <div
-                key={line.lineNumber}
-                className="flex items-baseline gap-3 px-2 py-1.5 border-b border-[#211D19] mb-2"
-              >
-                <span className="w-10 shrink-0 text-right font-mono text-[11px] tabular-nums text-[#555049] select-none">
-                  {hasPages && line.pageNumber !== null
-                    ? `P${line.pageNumber}`
-                    : String(line.lineNumber).padStart(2, '0')}
-                </span>
-                <span className="font-serif text-[14px] font-medium text-[#C9A45A]/90">
-                  {line.rawText}
-                </span>
-              </div>
-            );
-          }
-
-          if (line.role === 'OBJECTION' || line.role === 'COLLOQUY') {
-            return (
-              <div
-                key={line.lineNumber}
-                className="flex items-baseline gap-3 px-2 py-1 rounded-[4px] bg-[#15120F]/70"
-              >
-                <span className="w-10 shrink-0 text-right font-mono text-[11px] tabular-nums text-[#514C46] select-none">
-                  {hasPages && line.pageNumber !== null
-                    ? `${line.pageNumber}:${line.lineNumber}`
-                    : String(line.lineNumber).padStart(2, '0')}
-                </span>
-                <div className="flex-1 text-[13px] italic text-[#6E6961] leading-[1.55]">
-                  <span>{line.rawText}</span>
-                  <span className="ml-2 not-italic font-mono text-[10.5px] text-[#5C5750]">
-                    (excluded)
-                  </span>
-                </div>
-              </div>
-            );
-          }
-
-          const ranges = buildLineHighlights(line, findings, side, selectedFindingId);
-          const hasSelectedOnLine = ranges.some((r) => r.isSelected);
-          const selectedRange = ranges.find((r) => r.isSelected);
-
-          const isQuestion = line.role === 'QUESTION';
-          const lineCode =
-            hasPages && line.pageNumber !== null
-              ? `${line.pageNumber}:${line.lineNumber}`
-              : String(line.lineNumber).padStart(2, '0');
-
-          return (
-            <div
-              key={line.lineNumber}
-              data-side={side}
-              data-line={line.lineNumber}
-              data-selected-line={hasSelectedOnLine ? 'true' : undefined}
-              className={cn(
-                'group flex items-baseline gap-3 px-2 py-1 rounded-[5px] transition-colors',
-                isQuestion && 'pt-2.5',
-                hasSelectedOnLine && 'bg-[#191511]'
-              )}
-            >
-              <span
-                className={cn(
-                  'w-10 shrink-0 text-right font-mono text-[11px] tabular-nums select-none',
-                  hasSelectedOnLine ? 'text-[#C9A45A] font-medium' : 'text-[#59534C]'
-                )}
-              >
-                {lineCode}
-              </span>
-
-              <div
-                className={cn(
-                  'flex-1 min-w-0 leading-[1.68] break-words',
-                  isQuestion
-                    ? 'text-[13.5px] text-[#9A948B] font-normal'
-                    : 'text-[14.5px] text-[#EFECE6] font-normal'
-                )}
-              >
-                {ranges.length === 0 ? (
-                  renderSearchHighlightedText(line.rawText, searchQuery)
-                ) : (
-                  <HighlightedLineText
-                    rawText={line.rawText}
-                    ranges={ranges}
-                    searchQuery={searchQuery}
-                    onSelectFinding={onSelectFinding}
-                  />
-                )}
-
-                {selectedRange && (
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 ml-2 align-baseline font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded-[4px] border',
-                      selectedRange.type === 'DIRECT'
-                        ? 'bg-[#2A1414] text-[#F18B8B] border-[#522323]'
-                        : selectedRange.type === 'INFERENTIAL'
-                          ? 'bg-[#291F0F] text-[#EBB85E] border-[#4E3A19]'
-                          : 'bg-[#1C1A18] text-[#A29C94] border-[#332E29]'
-                    )}
-                  >
-                    {selectedRange.type === 'DIRECT'
-                      ? 'Direct'
-                      : selectedRange.type === 'INFERENTIAL'
-                        ? 'Inferential'
-                        : 'Filtered'}{' '}
-                    · {selectedRange.confidence}%
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -313,17 +131,17 @@ function HighlightedLineText({
           'inline text-left rounded-[3px] px-0.5 -mx-0.5 cursor-pointer transition-colors underline decoration-[1.5px] underline-offset-[3px]',
           isDirect &&
             (r.isSelected
-              ? 'bg-[#E55353]/22 text-[#FFF4F4] decoration-[#E55353] citation-focus-ring'
-              : 'bg-[#E55353]/8 hover:bg-[#E55353]/16 text-[#F5EFEA] decoration-[#E55353]/60'),
+              ? 'bg-red-500/20 text-zinc-50 decoration-red-400'
+              : 'bg-red-500/8 hover:bg-red-500/14 text-zinc-200 decoration-red-500/50'),
           isInf &&
             (r.isSelected
-              ? 'bg-[#DDA032]/22 text-[#FFF9EC] decoration-[#DDA032] citation-focus-ring'
-              : 'bg-[#DDA032]/8 hover:bg-[#DDA032]/16 text-[#F5EFEA] decoration-[#DDA032]/60'),
+              ? 'bg-amber-500/20 text-zinc-50 decoration-amber-400'
+              : 'bg-amber-500/8 hover:bg-amber-500/14 text-zinc-200 decoration-amber-500/50'),
           !isDirect &&
             !isInf &&
             (r.isSelected
-              ? 'bg-[#8F8A84]/25 text-[#F2EFE9] decoration-[#A8A29A]'
-              : 'bg-[#8F8A84]/10 text-[#D8D3CA] decoration-[#767069]')
+              ? 'bg-zinc-600/25 text-zinc-100 decoration-zinc-400'
+              : 'bg-zinc-700/15 text-zinc-300 decoration-zinc-500/50')
         )}
       >
         {renderSearchHighlightedText(slice, searchQuery)}
@@ -341,6 +159,153 @@ function HighlightedLineText({
   }
 
   return <>{nodes}</>;
+}
+
+function TranscriptColumn({
+  transcript,
+  side,
+  findings,
+  selectedFindingId,
+  searchQuery,
+  showObjections,
+  scrollRef,
+  onScroll,
+  onSelectFinding,
+}: {
+  transcript: ParsedTranscript;
+  side: 't1' | 't2';
+  findings: AnalyzedFinding[];
+  selectedFindingId: string | null;
+  searchQuery: string;
+  showObjections: boolean;
+  scrollRef: React.RefObject<HTMLDivElement | null>;
+  onScroll: () => void;
+  onSelectFinding: (id: string) => void;
+}) {
+  const dateLabel = transcript.metadata.depositionDate ?? transcript.label;
+  const hasPages = transcript.lines.some((l) => l.pageNumber !== null);
+
+  return (
+    <div className="flex flex-col min-h-0 h-full bg-[#09090B]">
+      {/* Minimal column header */}
+      <div className="h-9 shrink-0 px-3.5 border-b border-[#1A1A20] bg-[#0B0B0E] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-[12px] font-medium text-zinc-300 shrink-0">
+            {side === 't1' ? 'Deposition 1' : 'Deposition 2'}
+          </span>
+          <span className="text-[12px] text-zinc-500 truncate">{dateLabel}</span>
+        </div>
+        <span className="font-mono text-[11px] tabular-nums text-zinc-600 shrink-0">
+          {transcript.totalTurns} turns
+        </span>
+      </div>
+
+      {/* Manuscript lines */}
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        className="flex-1 overflow-y-auto thin-scroll px-3 py-3 space-y-0.5"
+      >
+        {transcript.lines.map((line) => {
+          if (line.role === 'OBJECTION' && !showObjections) return null;
+
+          if (!line.rawText.trim()) {
+            return <div key={line.lineNumber} className="h-2.5" aria-hidden="true" />;
+          }
+
+          if (line.role === 'HEADER') {
+            return (
+              <div
+                key={line.lineNumber}
+                className="flex items-baseline gap-3 px-2 py-1.5 mb-2 border-b border-[#1A1A20]"
+              >
+                <span className="w-8 shrink-0 text-right font-mono text-[11px] tabular-nums text-zinc-600 select-none">
+                  {hasPages && line.pageNumber !== null
+                    ? `P${line.pageNumber}`
+                    : String(line.lineNumber).padStart(2, '0')}
+                </span>
+                <span className="text-[13px] font-medium text-zinc-300">
+                  {line.rawText}
+                </span>
+              </div>
+            );
+          }
+
+          if (line.role === 'OBJECTION' || line.role === 'COLLOQUY') {
+            return (
+              <div
+                key={line.lineNumber}
+                className="flex items-baseline gap-3 px-2 py-1 rounded-[4px] bg-[#111115]"
+              >
+                <span className="w-8 shrink-0 text-right font-mono text-[11px] tabular-nums text-zinc-700 select-none">
+                  {hasPages && line.pageNumber !== null
+                    ? `${line.pageNumber}:${line.lineNumber}`
+                    : String(line.lineNumber).padStart(2, '0')}
+                </span>
+                <div className="flex-1 text-[12.5px] italic text-zinc-600 leading-[1.55]">
+                  <span>{line.rawText}</span>
+                  <span className="ml-2 not-italic font-mono text-[10.5px] text-zinc-600">
+                    [excluded]
+                  </span>
+                </div>
+              </div>
+            );
+          }
+
+          const ranges = buildLineHighlights(line, findings, side, selectedFindingId);
+          const hasSelectedOnLine = ranges.some((r) => r.isSelected);
+          const isQuestion = line.role === 'QUESTION';
+          const lineCode =
+            hasPages && line.pageNumber !== null
+              ? `${line.pageNumber}:${line.lineNumber}`
+              : String(line.lineNumber).padStart(2, '0');
+
+          return (
+            <div
+              key={line.lineNumber}
+              data-side={side}
+              data-line={line.lineNumber}
+              data-selected-line={hasSelectedOnLine ? 'true' : undefined}
+              className={cn(
+                'flex items-baseline gap-3 px-2 py-1 rounded-[4px] transition-colors',
+                isQuestion && 'pt-2.5',
+                hasSelectedOnLine && 'bg-[#141419]'
+              )}
+            >
+              <span
+                className={cn(
+                  'w-8 shrink-0 text-right font-mono text-[11px] tabular-nums select-none',
+                  hasSelectedOnLine ? 'text-zinc-300 font-medium' : 'text-zinc-600'
+                )}
+              >
+                {lineCode}
+              </span>
+
+              <div
+                className={cn(
+                  'flex-1 min-w-0 leading-[1.68] break-words',
+                  isQuestion
+                    ? 'text-[13px] text-zinc-500'
+                    : 'text-[14px] text-zinc-100'
+                )}
+              >
+                {ranges.length === 0 ? (
+                  renderSearchHighlightedText(line.rawText, searchQuery)
+                ) : (
+                  <HighlightedLineText
+                    rawText={line.rawText}
+                    ranges={ranges}
+                    searchQuery={searchQuery}
+                    onSelectFinding={onSelectFinding}
+                  />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function TranscriptViewer({
@@ -386,7 +351,7 @@ export function TranscriptViewer({
   const totalObjections =
     (transcript1?.totalObjections ?? 0) + (transcript2?.totalObjections ?? 0);
 
-  // Container-scoped jump-to-highlight (never scrolls outer window!) + reset scroll on 0-finding case switch
+  // Container-scoped jump-to-highlight (never moves outer window scroll!)
   useEffect(() => {
     if (!selectedFindingId) {
       if (leftRef.current) leftRef.current.scrollTop = 0;
@@ -394,7 +359,7 @@ export function TranscriptViewer({
       return;
     }
 
-    const scrollContainerToAnchor = (container: HTMLDivElement | null) => {
+    const scrollContainer = (container: HTMLDivElement | null) => {
       if (!container) return;
       const target =
         container.querySelector(`[data-finding-anchor="${selectedFindingId}"]`) ??
@@ -409,8 +374,8 @@ export function TranscriptViewer({
     };
 
     const raf = window.requestAnimationFrame(() => {
-      scrollContainerToAnchor(leftRef.current);
-      scrollContainerToAnchor(rightRef.current);
+      scrollContainer(leftRef.current);
+      scrollContainer(rightRef.current);
     });
     return () => window.cancelAnimationFrame(raf);
   }, [selectedFindingId, scrollTrigger, transcript1?.rawText]);
@@ -436,14 +401,13 @@ export function TranscriptViewer({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#100E0C]">
-      {/* Thin 42px transcript utility strip */}
-      <div className="h-[42px] shrink-0 px-4 border-b border-[#25211C] bg-[#0C0A08] flex items-center justify-between gap-3">
-        <div className="relative flex items-center flex-1 max-w-[280px]">
+    <div className="flex flex-col h-full min-h-0 bg-[#09090B]">
+      {/* Slim 40px utility bar */}
+      <div className="h-10 shrink-0 px-3.5 border-b border-[#1E1E24] bg-[#0B0B0E] flex items-center justify-between gap-3">
+        <div className="relative flex items-center flex-1 max-w-[260px]">
           <MagnifyingGlass
-            size={14}
-            weight="regular"
-            className="absolute left-2.5 text-[#767069] pointer-events-none"
+            size={13}
+            className="absolute left-2.5 text-zinc-500 pointer-events-none"
           />
           <input
             id="transcript-search"
@@ -451,23 +415,23 @@ export function TranscriptViewer({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search transcripts..."
-            aria-label="Search deposition transcripts"
+            placeholder="Search testimony..."
+            aria-label="Search deposition testimony"
             className={cn(
-              'w-full h-7 pl-8 rounded-[5px] bg-[#141210] border border-[#26221D] focus:border-[#C9A45A] text-[12.5px] text-[#F2EFE9] placeholder:text-[#6E6860] outline-none',
-              searchQuery ? 'pr-12' : 'pr-3'
+              'w-full h-7 pl-7 rounded-[5px] bg-[#131317] border border-[#222229] focus:border-blue-500/70 text-[12.5px] text-zinc-100 placeholder:text-zinc-600 outline-none',
+              searchQuery ? 'pr-12' : 'pr-2.5'
             )}
           />
           {searchQuery && (
             <div className="absolute right-1.5 flex items-center gap-1">
-              <span className="font-mono text-[11px] tabular-nums text-[#9A948B]">
+              <span className="font-mono text-[11px] tabular-nums text-zinc-400">
                 {searchHits}
               </span>
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="p-0.5 text-[#7D776F] hover:text-[#F2EFE9]"
+                className="p-0.5 text-zinc-500 hover:text-zinc-200"
               >
                 <X size={12} />
               </button>
@@ -476,13 +440,13 @@ export function TranscriptViewer({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <div className="hidden sm:flex items-center gap-3 mr-2 text-[12px] text-[#8E8880]">
+          <div className="hidden xl:flex items-center gap-3 mr-2 text-[11.5px] text-zinc-500">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#E55353]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
               Direct
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#DDA032]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               Inferential
             </span>
           </div>
@@ -491,12 +455,10 @@ export function TranscriptViewer({
             <button
               type="button"
               onClick={() => setShowObjections((v) => !v)}
-              className="btn-tactile h-7 px-2 rounded-[5px] text-[12px] font-medium text-[#9A948B] hover:text-[#F2EFE9] hover:bg-[#171411] flex items-center gap-1.5"
+              className="btn-tactile h-7 px-2 rounded-[5px] text-[12px] text-zinc-400 hover:text-zinc-100 hover:bg-[#16161B] flex items-center gap-1.5"
             >
               {showObjections ? <Eye size={13} /> : <EyeSlash size={13} />}
-              <span>
-                {showObjections ? 'Objections' : `${totalObjections} hidden`}
-              </span>
+              <span>{showObjections ? 'Objections' : `${totalObjections} hidden`}</span>
             </button>
           )}
 
@@ -504,28 +466,27 @@ export function TranscriptViewer({
             type="button"
             onClick={() => setSyncScroll((v) => !v)}
             className={cn(
-              'btn-tactile h-7 px-2 rounded-[5px] text-[12px] font-medium flex items-center gap-1.5',
+              'btn-tactile h-7 px-2 rounded-[5px] text-[12px] flex items-center gap-1.5',
               syncScroll
-                ? 'text-[#D6D0C6] bg-[#181512] border border-[#2C2721]'
-                : 'text-[#7D776F] hover:text-[#F2EFE9] hover:bg-[#171411]'
+                ? 'text-zinc-200 bg-[#17171D]'
+                : 'text-zinc-500 hover:text-zinc-200 hover:bg-[#141419]'
             )}
           >
             {syncScroll ? <LinkSimple size={13} /> : <LinkBreak size={13} />}
-            <span className="hidden md:inline">Sync scroll</span>
+            <span className="hidden sm:inline">Sync</span>
           </button>
         </div>
       </div>
 
-      {/* Dual synchronized columns */}
       {isLoading ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-2 text-[#8F8A84] p-8">
-          <div className="h-5 w-5 rounded-full border-2 border-[#2C2722] border-t-[#C9A45A] animate-spin" />
-          <p className="text-[13px] text-[#B5AFA7]">
-            Verifying verbatim witness spans and interval tolerances...
+        <div className="flex-1 flex flex-col items-center justify-center gap-2.5 text-zinc-500 p-8">
+          <div className="h-4 w-4 rounded-full border-2 border-zinc-800 border-t-blue-500 animate-spin" />
+          <p className="text-[13px] text-zinc-400">
+            Verifying spans and deterministic confidence...
           </p>
         </div>
       ) : transcript1 && transcript2 ? (
-        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#24201C]">
+        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#1E1E24]">
           <TranscriptColumn
             transcript={transcript1}
             side="t1"
@@ -550,8 +511,8 @@ export function TranscriptViewer({
           />
         </div>
       ) : (
-        <div className="flex-1 flex items-center justify-center text-[14px] text-[#8F8A84]">
-          Load two deposition transcripts to begin review.
+        <div className="flex-1 flex items-center justify-center text-[13.5px] text-zinc-500">
+          Load two transcripts to begin review.
         </div>
       )}
     </div>

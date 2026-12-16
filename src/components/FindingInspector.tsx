@@ -64,7 +64,7 @@ export function FindingInspector({
       <aside className="flex flex-col h-full min-h-0 bg-[#0B0B0E] items-center justify-center p-8 text-center">
         {totalActiveCount === 0 ? (
           <div className="max-w-[280px]">
-            <CheckCircle size={24} weight="duotone" className="text-emerald-400 mx-auto mb-2.5" />
+            <CheckCircle size={22} weight="regular" className="text-emerald-400 mx-auto mb-2.5" />
             <p className="text-[14px] font-medium text-zinc-100">
               No impeachable contradictions
             </p>
@@ -404,15 +404,15 @@ export function FindingInspector({
 
             <div className="space-y-3 text-[13px] leading-[1.6]">
               <div className="space-y-1">
-                <div className="font-mono text-[11px] text-zinc-500">01 COMMIT</div>
+                <div className="text-[11.5px] font-medium text-zinc-500">1. Commit</div>
                 <p className="text-zinc-200">{finding.impeachmentScript.commit}</p>
               </div>
               <div className="space-y-1 pt-2 border-t border-[#1A1A20]">
-                <div className="font-mono text-[11px] text-zinc-500">02 CREDIT</div>
+                <div className="text-[11.5px] font-medium text-zinc-500">2. Credit</div>
                 <p className="text-zinc-200">{finding.impeachmentScript.credit}</p>
               </div>
               <div className="space-y-1 pt-2 border-t border-[#1A1A20]">
-                <div className="font-mono text-[11px] text-red-400">03 CONFRONT</div>
+                <div className="text-[11.5px] font-medium text-red-400">3. Confront</div>
                 <p className="text-zinc-100 font-medium">{finding.impeachmentScript.confront}</p>
               </div>
             </div>

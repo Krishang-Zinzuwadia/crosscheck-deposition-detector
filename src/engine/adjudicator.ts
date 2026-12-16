@@ -161,9 +161,19 @@ export function adjudicateCandidate(params: AdjudicationParams): ClassificationD
 
   // --------------------------------------------------------------------------
   // Rule 2: FP-TOLERANCE-OVERLAP
+  // Only suppress when the alleged conflict IS a temporal/quantitative/approximate
+  // variance and NOT a co-temporal DATE_ORDER overlap (e.g. "May" vs "May 8th"
+  // confirms both events happened in the same month rather than reconciling them).
   // --------------------------------------------------------------------------
+  const isToleranceMechanism =
+    mechanism === 'TEMPORAL_CONFLICT' ||
+    mechanism === 'QUANTITATIVE_CONFLICT' ||
+    mechanism === 'APPROXIMATE_VARIANCE';
+
   if (
+    isToleranceMechanism &&
     intervalComparison.domain !== 'NONE' &&
+    intervalComparison.domain !== 'DATE_ORDER' &&
     intervalComparison.overlaps === true &&
     !polarity.polarityInversion &&
     polarity.matchedAntonymPairs.length === 0
@@ -310,10 +320,18 @@ export function adjudicateCandidate(params: AdjudicationParams): ClassificationD
   // --------------------------------------------------------------------------
   // Rule 8: DIR-VERIFIED
   // --------------------------------------------------------------------------
+  const hasDomainAgnosticExclusiveState =
+    mechanism === 'MUTUALLY_EXCLUSIVE_STATE' &&
+    minGround >= 0.85 &&
+    !scopeAlignment.scopeShiftDetected &&
+    Math.min(t1Hedging.commitmentScore, t2Hedging.commitmentScore) >= 0.65 &&
+    scopeAlignment.entityTopicOverlap >= 0.2;
+
   const hasVerifiedDirectOpposition =
     polarity.polarityInversion ||
     polarity.matchedAntonymPairs.length > 0 ||
-    intervalComparison.overlaps === false;
+    intervalComparison.overlaps === false ||
+    hasDomainAgnosticExclusiveState;
 
   if (minGround >= 0.65 && !hasBridgingAssumption && hasVerifiedDirectOpposition) {
     const signals: string[] = [];
@@ -326,6 +344,9 @@ export function adjudicateCandidate(params: AdjudicationParams): ClassificationD
     }
     if (intervalComparison.overlaps === false) {
       signals.push(`disjoint ${intervalComparison.domain} interval (${intervalComparison.summary})`);
+    }
+    if (signals.length === 0 && hasDomainAgnosticExclusiveState) {
+      signals.push('verified mutually exclusive factual state with unhedged commitment');
     }
 
     return buildDecision(

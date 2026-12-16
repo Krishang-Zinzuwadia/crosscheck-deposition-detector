@@ -162,7 +162,7 @@ export function FindingsQueue({
       <div className="flex-1 overflow-y-auto thin-scroll p-1.5 space-y-0.5">
         {activePool.length === 0 ? (
           <div className="px-4 py-10 text-center">
-            <CheckCircle size={20} weight="duotone" className="text-emerald-400 mx-auto mb-2" />
+            <CheckCircle size={20} weight="regular" className="text-emerald-400 mx-auto mb-2" />
             <p className="text-[13px] font-medium text-zinc-200">
               No contradictions found
             </p>

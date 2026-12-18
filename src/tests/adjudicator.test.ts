@@ -221,7 +221,7 @@ const S = {
     t1Quote: "No. I'd never heard of him before this whole thing started.",
     t2Quote: "I don't think I'd met him face to face.",
     t1ContextQuestion: 'Had you met Daniel Cho before November 3rd?',
-    t2ContextQuestion: 'And Daniel Cho — did you know him?',
+    t2ContextQuestion: 'And Daniel Cho, did you know him?',
     candidateType: 'INFERENTIAL',
     contradictionMechanism: 'CONSISTENT_REPHRASING',
   }),
@@ -407,7 +407,7 @@ const S = {
     t1Quote: "No. I'd never heard of him before this whole thing started.",
     t2Quote: 'I knew of him. We had mutual friends.',
     t1ContextQuestion: 'Had you met Daniel Cho before November 3rd?',
-    t2ContextQuestion: 'And Daniel Cho — did you know him?',
+    t2ContextQuestion: 'And Daniel Cho, did you know him?',
     candidateType: 'DIRECT',
     contradictionMechanism: 'KNOWLEDGE_REVERSAL',
     subjectEntity: 'Daniel Cho',
@@ -430,7 +430,7 @@ const S = {
 // Rules, in order
 // ---------------------------------------------------------------------------
 
-describe('Adjudicator — the model’s type stands unless a narrow check gives a concrete reason to change it', () => {
+describe('Adjudicator - the model’s type stands unless a narrow check gives a concrete reason to change it', () => {
   describe('1. FP-QUOTE-NOT-FOUND: the quote must be in the witness’s answers in the right deposition', () => {
     it('dismisses a quote that cannot be found (match below the minimum)', () => {
       const d = decide(S.nda, { t1Grounding: makeGrounded(S.nda.t1Quote, 0.3) });
@@ -869,7 +869,7 @@ describe('Adjudicator — the model’s type stands unless a narrow check gives 
 // Offline stand-in for the opposing-counsel review
 // ---------------------------------------------------------------------------
 
-describe('synthesizeDefenseRebuttal — plain-English opposing-counsel view when no live review ran', () => {
+describe('synthesizeDefenseRebuttal - plain-English opposing-counsel view when no live review ran', () => {
   it('DIRECT: irreconcilable; with an absolute first answer the tip is to read it back word for word', () => {
     const r = rebuttalFor(S.nda);
     expect(r.candidateId).toBe(S.nda.id);

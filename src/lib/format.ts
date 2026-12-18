@@ -72,7 +72,7 @@ export function plainReason(reason: string): string {
 
 /** The rationale sentence without a leading "Strong:" etc., which the UI shows in bold. */
 export function plainRationale(rationale: string): string {
-  return capitalize(rationale.replace(/^\s*(strong|usable|weak)\s*[:.—–-]\s*/i, '').trim());
+  return capitalize(rationale.replace(/^\s*(strong|usable|weak)\s*[:.\u2014\u2013-]\s*/i, '').trim());
 }
 
 /**
@@ -134,7 +134,7 @@ export function depositionDate(t: ParsedTranscript): string {
 export function cleanWitnessName(name: string | null | undefined): string | null {
   if (!name) return null;
   const cleaned = name
-    .split(/\s*(?:,|\s[—–-]\s|\(|\btaken\b|\bon\s+(?=[A-Z][a-z]+\s+\d)|\bdated\b)/)[0]
+    .split(/\s*(?:,|\s[\u2014\u2013-]\s|\(|\btaken\b|\bon\s+(?=[A-Z][a-z]+\s+\d)|\bdated\b)/)[0]
     .trim();
   return cleaned || null;
 }

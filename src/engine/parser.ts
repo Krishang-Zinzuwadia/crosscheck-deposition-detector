@@ -360,7 +360,7 @@ function extractCaseCaptionFromLines(headerTexts: string[]): string | null {
     const match = explicitRe.exec(line);
     if (match) {
       const cleaned = match[1]
-        .replace(/\s*(?:[\u2014\u2013|]|,?\s*Case\s+No\.?).*$/i, '')
+        .replace(/\s*(?:[\u2014\u2013|]|\s-\s|,?\s*Case\s+No\.?).*$/i, '')
         .trim();
       if (cleaned.length >= 3) return cleaned;
     }
@@ -368,7 +368,7 @@ function extractCaseCaptionFromLines(headerTexts: string[]): string | null {
 
   // Priority 2: "X v. Y" or "X vs. Y"
   const versusRe =
-    /\b([A-Z][A-Za-z0-9.,'&\-\s]{1,45}?\s+v(?:s)?\.\s+[A-Z][A-Za-z0-9.,'&\-\s]{1,45}?)(?=\s*(?:[\u2014\u2013|]|--|\(|,?\s*Case\s+No\.?|,?\s*No\.?|,?\s*Docket|$))/;
+    /\b([A-Z][A-Za-z0-9.,'&\-\s]{1,45}?\s+v(?:s)?\.\s+[A-Z][A-Za-z0-9.,'&\-\s]{1,45}?)(?=\s*(?:[\u2014\u2013|]|--|\s-\s|\(|,?\s*Case\s+No\.?|,?\s*No\.?|,?\s*Docket|$))/;
   for (const line of headerTexts) {
     const match = versusRe.exec(line);
     if (match) {
@@ -379,7 +379,7 @@ function extractCaseCaptionFromLines(headerTexts: string[]): string | null {
 
   // Priority 3: "In re <Matter>"
   const inRePattern =
-    /\b(In\s+[Rr]e:?\s+[A-Z][A-Za-z0-9.,'&\-\s]{1,50}?)(?=\s*(?:[\u2014\u2013|]|--|\(|,?\s*Case\s+No\.?|,?\s*No\.?|,?\s*Docket|$))/;
+    /\b(In\s+[Rr]e:?\s+[A-Z][A-Za-z0-9.,'&\-\s]{1,50}?)(?=\s*(?:[\u2014\u2013|]|--|\s-\s|\(|,?\s*Case\s+No\.?|,?\s*No\.?|,?\s*Docket|$))/;
   for (const line of headerTexts) {
     const match = inRePattern.exec(line);
     if (match) {

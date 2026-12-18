@@ -221,7 +221,7 @@ function extractEntities(text: string): Set<string> {
   for (const m of normalized.matchAll(re)) {
     const start = m.index ?? 0;
     const before = normalized.slice(0, start).trimEnd();
-    const sentenceStart = before.length === 0 || /[.!?:;—-]$/.test(before);
+    const sentenceStart = before.length === 0 || /[.!?:;\u2014-]$/.test(before);
     const words = m[0]
       .split(/\s+/)
       .map((w) => w.replace(/'s$/i, '').replace(/[^A-Za-z0-9-]/g, '').toLowerCase())
@@ -330,7 +330,7 @@ function splitSentences(text: string): Span[] {
   const spans: Span[] = [];
   let start = 0;
   // A closing quote or bracket may follow the full stop: 'air-dried." I never signed ...'
-  const boundary = /[.!?;]+["'”’)]*(?=\s|$)|\s[—–]\s|\s--\s/g;
+  const boundary = /[.!?;]+["'”’)]*(?=\s|$)|\s[\u2014–]\s|\s--\s/g;
   for (const m of text.matchAll(boundary)) {
     const at = m.index ?? 0;
     if (m[0].startsWith('.')) {
@@ -377,8 +377,8 @@ function splitClauses(text: string, sentence: Span): Span[] {
 /** Trims whitespace and edge punctuation so the clause starts and ends on a word. */
 function trimSpan(text: string, span: Span): Span | null {
   let { start, end } = span;
-  while (start < end && /[\s,;:"'(\[“‘—–-]/.test(text[start])) start += 1;
-  while (end > start && /[\s,.;:!?"')\]”’—–-]/.test(text[end - 1])) end -= 1;
+  while (start < end && /[\s,;:"'(\[“‘\u2014\u2013-]/.test(text[start])) start += 1;
+  while (end > start && /[\s,.;:!?"')\]”’\u2014\u2013-]/.test(text[end - 1])) end -= 1;
   // Keep a closing quote or "%"-style character only if it belongs to a word; a trailing "$" never does.
   if (end <= start) return null;
   if (!/[A-Za-z0-9]/.test(text.slice(start, end))) return null;

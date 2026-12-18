@@ -882,7 +882,7 @@ function extractTimeMentions(text: string): TimeMention[] {
     const next = rawMentions[i + 1];
     if (curr.meridiem === 'NONE' && (next.meridiem === 'AM' || next.meridiem === 'PM')) {
       const between = text.slice(curr.end, next.start).trim().toLowerCase();
-      if (/^(?:to|-|–|—|through|until|til|till|or|and)$/.test(between)) {
+      if (/^(?:to|-|–|\u2014|through|until|til|till|or|and)$/.test(between)) {
         if (curr.hour <= next.hour || curr.hour === 12) {
           curr.meridiem = next.meridiem;
         } else {

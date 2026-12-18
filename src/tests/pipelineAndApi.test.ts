@@ -373,14 +373,14 @@ describe('End-to-end pipeline on the five recorded examples, judged as a litigat
 
   it('ranks tied scores by the uncapped total: a DIRECT clamped at 97 with more evidence comes first', () => {
     const t1 = [
-      'Deposition of Alex Rivera — January 5, 2024',
+      'Deposition of Alex Rivera - January 5, 2024',
       'Q: Did you sign the non-disclosure agreement with Meridian?',
       'A: No, never. I definitely never signed any non-disclosure agreement with Meridian.',
       'Q: Did you ever wire money to Caymus Holdings?',
       'A: No, never. I absolutely never authorized any wire to Caymus Holdings.',
     ].join('\n');
     const t2 = [
-      'Deposition of Alex Rivera — July 5, 2024',
+      'Deposition of Alex Rivera - July 5, 2024',
       'Q: Did you sign the non-disclosure agreement with Meridian?',
       'A: Yes, I definitely, 100% signed the non-disclosure agreement with Meridian.',
       'Q: Let us turn to the bank records from that spring.',
@@ -522,12 +522,12 @@ describe('Next.js App Router API Route Handlers', () => {
     delete process.env.ANTHROPIC_API_KEY;
 
     const customT1 = [
-      'Deposition of Alex Rivera — January 5, 2024',
+      'Deposition of Alex Rivera - January 5, 2024',
       'Q: Did you ever sign the Meridian vendor contract?',
       'A: No, never. I never signed any Meridian vendor contract.',
     ].join('\n');
     const customT2 = [
-      'Deposition of Alex Rivera — July 5, 2024',
+      'Deposition of Alex Rivera - July 5, 2024',
       'Q: Did you sign the Meridian vendor contract?',
       'A: Yes, I signed the Meridian vendor contract on December 1st.',
     ].join('\n');
@@ -574,7 +574,7 @@ describe('Next.js App Router API Route Handlers', () => {
   });
 
   it('POST /api/parse-file extracts text cleanly from a valid .txt multipart upload', async () => {
-    const content = 'Deposition of Test Witness — May 1, 2024\r\nQ: Were you there?\r\nA: No, never.';
+    const content = 'Deposition of Test Witness - May 1, 2024\r\nQ: Were you there?\r\nA: No, never.';
     const formData = new FormData();
     formData.append(
       'file',
@@ -594,7 +594,7 @@ describe('Next.js App Router API Route Handlers', () => {
     expect(body.fileType).toBe('txt');
     expect(body.pageCount).toBeNull();
     expect(body.text).toBe(
-      'Deposition of Test Witness — May 1, 2024\nQ: Were you there?\nA: No, never.',
+      'Deposition of Test Witness - May 1, 2024\nQ: Were you there?\nA: No, never.',
     );
     expect(body.charCount).toBe(body.text.length);
   });

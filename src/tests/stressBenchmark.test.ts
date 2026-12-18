@@ -139,7 +139,7 @@ function makeCandidate(
 }
 
 function depo(witness: string, date: string, q: string, a: string): string {
-  return `Deposition of ${witness} — ${date}\n\nQ: ${q}\nA: ${a}`;
+  return `Deposition of ${witness} - ${date}\n\nQ: ${q}\nA: ${a}`;
 }
 
 function generateCases(seed = 20261215): RobustnessCase[] {

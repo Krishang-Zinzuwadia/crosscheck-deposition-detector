@@ -21,7 +21,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
     "provider": "openai",
     "model": "gpt-6-luna",
     "recordedAt": "2026-12-16T07:42:52.097Z",
-    "transcriptFingerprint": "bd484b3eaafbf2dddce36b5db55df8f2c6c713f129015b9e90a0be5b74a17301",
+    "transcriptFingerprint": "712856751f0c2a97c58c339748894b91dd55140fbc45014561b9734770d3b62f",
     "candidates": [
       {
         "id": "webb-1",
@@ -156,7 +156,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
         "t1Quote": "I'd never heard of him before this whole thing started.",
         "t2Quote": "I knew of him.",
         "t1ContextQuestion": "Had you met Daniel Cho before November 3rd?",
-        "t2ContextQuestion": "And Daniel Cho — did you know him?",
+        "t2ContextQuestion": "And Daniel Cho, did you know him?",
         "candidateType": "DIRECT",
         "contradictionMechanism": "KNOWLEDGE_REVERSAL",
         "inferenceChain": {
@@ -224,7 +224,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
     "provider": "openai",
     "model": "gpt-6-luna",
     "recordedAt": "2026-12-16T07:43:54.983Z",
-    "transcriptFingerprint": "90ee8e6d8bea44e33d0c0711cde0bcba71c75d6e1cb86c0535ca50a89ec620d9",
+    "transcriptFingerprint": "daa64a65966e2aa7a92ee28658692a71a45b53303e7f20445f40fc5c7c126188",
     "candidates": [
       {
         "id": "vance-1",
@@ -459,7 +459,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
     "provider": "openai",
     "model": "gpt-6-luna",
     "recordedAt": "2026-12-16T07:44:24.271Z",
-    "transcriptFingerprint": "5b2153ce373d164a22abf58318a828a7b7b82f7c6c2fd34e2851224bca9396ad",
+    "transcriptFingerprint": "591410ef3391e53403ece524b562555aebd8801c72463cf92e60bfc47fca563c",
     "candidates": [
       {
         "id": "mercer-1",
@@ -630,7 +630,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
     "provider": "openai",
     "model": "gpt-6-luna",
     "recordedAt": "2026-12-16T07:44:48.830Z",
-    "transcriptFingerprint": "248f139499e49266d9033f041daf72e3f0781843ca32e35d3b0d6cdee60e541b",
+    "transcriptFingerprint": "38bba9b43693f275a225f073a9c21d195eb9c39b6d2fc20bd945d648a207bb1e",
     "candidates": [
       {
         "id": "horizon-1",
@@ -801,7 +801,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
     "provider": "openai",
     "model": "gpt-6-luna",
     "recordedAt": "2026-12-16T07:45:09.087Z",
-    "transcriptFingerprint": "d53f741a7e3e05435cd4c561db7948a68a8700bc5e481c9b1cd3902eb83a6dd1",
+    "transcriptFingerprint": "7cb1d9b66569e81253627afa45b6cb833eaf9e6ae28c343110f637fe0ab4d163",
     "candidates": [
       {
         "id": "morales-1",
@@ -861,7 +861,7 @@ export const RECORDED_EXAMPLES: Record<string, RecordedExample> = {
         "t1Quote": "No, never.",
         "t2Quote": "I exchanged several phone calls with Victor Alvarez in March 2023 to arrange the escrow terms.",
         "t1ContextQuestion": "Had you ever communicated with Victor Alvarez of Caymus Holdings prior to April 4, 2023?",
-        "t2ContextQuestion": "And what about Victor Alvarez — did you speak with him before April 4, 2023?",
+        "t2ContextQuestion": "And what about Victor Alvarez, did you speak with him before April 4, 2023?",
         "candidateType": "DIRECT",
         "contradictionMechanism": "EXPLICIT_NEGATION",
         "inferenceChain": {

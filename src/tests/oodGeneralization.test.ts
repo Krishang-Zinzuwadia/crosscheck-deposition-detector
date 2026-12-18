@@ -3,7 +3,7 @@ import { runVerificationPipeline } from '@/engine/pipeline';
 import type { LlmCandidate, ContradictionType } from '@/engine/types';
 
 /**
- * Out-of-Distribution (OOD) Generalization Stress Test — 150 BRAND-NEW, UNSEEN
+ * Out-of-Distribution (OOD) Generalization Stress Test - 150 BRAND-NEW, UNSEEN
  * legal deposition cases across 10 completely different practice areas, vocabularies,
  * units (mph, feet, sq ft, pallets, kg, heights), and linguistic traps never used
  * in the original 5 benchmark cases or prior stress suite.
@@ -102,8 +102,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-emp-dir-${i}`,
         domain: 'EMPLOYMENT',
-        transcript1: `Deposition of ${w} — February 3, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 12, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - February 3, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 12, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `emp-d-${i}`,
@@ -125,8 +125,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-emp-inf-${i}`,
         domain: 'EMPLOYMENT',
-        transcript1: `Deposition of ${w} — February 3, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 12, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - February 3, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 12, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `emp-i-${i}`,
@@ -157,8 +157,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-emp-fp-${i}`,
         domain: 'EMPLOYMENT',
-        transcript1: `Deposition of ${w} — February 3, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 12, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - February 3, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 12, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `emp-fp-${i}`,
@@ -192,8 +192,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-mva-dir-${i}`,
         domain: 'MOTOR_VEHICLE',
-        transcript1: `Deposition of ${w} — March 2, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 28, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - March 2, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 28, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `mva-d-${i}`,
@@ -215,8 +215,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-mva-inf-${i}`,
         domain: 'MOTOR_VEHICLE',
-        transcript1: `Deposition of ${w} — March 2, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 28, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - March 2, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 28, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `mva-i-${i}`,
@@ -251,8 +251,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-mva-fp-${i}`,
         domain: 'MOTOR_VEHICLE',
-        transcript1: `Deposition of ${w} — March 2, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 28, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - March 2, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 28, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `mva-fp-${i}`,
@@ -281,8 +281,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-re-dir-${i}`,
         domain: 'REAL_ESTATE',
-        transcript1: `Deposition of ${w} — April 10, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — December 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - April 10, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - December 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `re-d-${i}`,
@@ -304,8 +304,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-re-inf-${i}`,
         domain: 'REAL_ESTATE',
-        transcript1: `Deposition of ${w} — April 10, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — December 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - April 10, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - December 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `re-i-${i}`,
@@ -336,8 +336,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-re-fp-${i}`,
         domain: 'REAL_ESTATE',
-        transcript1: `Deposition of ${w} — April 10, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — December 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - April 10, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - December 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `re-fp-${i}`,
@@ -366,8 +366,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ip-dir-${i}`,
         domain: 'IP_TRADE_SECRETS',
-        transcript1: `Deposition of ${w} — January 9, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — September 4, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - January 9, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - September 4, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `ip-d-${i}`,
@@ -389,8 +389,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ip-inf-${i}`,
         domain: 'IP_TRADE_SECRETS',
-        transcript1: `Deposition of ${w} — January 9, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — September 4, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - January 9, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - September 4, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `ip-i-${i}`,
@@ -421,8 +421,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ip-fp-${i}`,
         domain: 'IP_TRADE_SECRETS',
-        transcript1: `Deposition of ${w} — January 9, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — September 4, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - January 9, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - September 4, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `ip-fp-${i}`,
@@ -451,8 +451,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ins-dir-${i}`,
         domain: 'INSURANCE',
-        transcript1: `Deposition of ${w} — May 11, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 22, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - May 11, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 22, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `ins-d-${i}`,
@@ -474,8 +474,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ins-inf-${i}`,
         domain: 'INSURANCE',
-        transcript1: `Deposition of ${w} — May 11, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 22, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - May 11, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 22, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `ins-i-${i}`,
@@ -506,8 +506,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ins-fp-${i}`,
         domain: 'INSURANCE',
-        transcript1: `Deposition of ${w} — May 11, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 22, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - May 11, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 22, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `ins-fp-${i}`,
@@ -536,8 +536,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-fam-dir-${i}`,
         domain: 'FAMILY_LAW',
-        transcript1: `Deposition of ${w} — February 19, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 15, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - February 19, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 15, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `fam-d-${i}`,
@@ -559,8 +559,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-fam-inf-${i}`,
         domain: 'FAMILY_LAW',
-        transcript1: `Deposition of ${w} — February 19, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 15, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - February 19, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 15, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `fam-i-${i}`,
@@ -590,8 +590,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-fam-fp-${i}`,
         domain: 'FAMILY_LAW',
-        transcript1: `Deposition of ${w} — February 19, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 15, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - February 19, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 15, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `fam-fp-${i}`,
@@ -620,8 +620,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-log-dir-${i}`,
         domain: 'LOGISTICS',
-        transcript1: `Deposition of ${w} — March 18, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 2, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - March 18, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 2, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `log-d-${i}`,
@@ -643,8 +643,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-log-inf-${i}`,
         domain: 'LOGISTICS',
-        transcript1: `Deposition of ${w} — March 18, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 2, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - March 18, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 2, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `log-i-${i}`,
@@ -672,8 +672,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-log-fp-${i}`,
         domain: 'LOGISTICS',
-        transcript1: `Deposition of ${w} — March 18, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — November 2, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - March 18, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - November 2, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `log-fp-${i}`,
@@ -702,8 +702,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-crim-dir-${i}`,
         domain: 'CRIMINAL',
-        transcript1: `Deposition of ${w} — January 22, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — September 30, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - January 22, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - September 30, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `crim-d-${i}`,
@@ -725,8 +725,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-crim-inf-${i}`,
         domain: 'CRIMINAL',
-        transcript1: `Deposition of ${w} — January 22, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — September 30, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - January 22, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - September 30, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'INFERENTIAL',
         candidate: makeCand({
           id: `crim-i-${i}`,
@@ -755,8 +755,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-crim-fp-${i}`,
         domain: 'CRIMINAL',
-        transcript1: `Deposition of ${w} — January 22, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — September 30, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - January 22, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - September 30, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `crim-fp-${i}`,
@@ -785,8 +785,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ling-fp-${i}`,
         domain: 'LINGUISTIC_TRAPS',
-        transcript1: `Deposition of ${w} — April 1, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - April 1, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `ling-fp-${i}`,
@@ -808,8 +808,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ling-dir-${i}`,
         domain: 'LINGUISTIC_TRAPS',
-        transcript1: `Deposition of ${w} — April 1, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - April 1, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'DIRECT',
         candidate: makeCand({
           id: `ling-d-${i}`,
@@ -831,8 +831,8 @@ function buildOod150(seed = 9912345): OodCase[] {
       out.push({
         id: `ood-ling-mem-${i}`,
         domain: 'LINGUISTIC_TRAPS',
-        transcript1: `Deposition of ${w} — April 1, 2024\n\nQ: ${q1}\nA: ${a1}`,
-        transcript2: `Deposition of ${w} — October 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
+        transcript1: `Deposition of ${w} - April 1, 2024\n\nQ: ${q1}\nA: ${a1}`,
+        transcript2: `Deposition of ${w} - October 1, 2024\n\nQ: ${q2}\nA: ${a2}`,
         expectedType: 'FALSE_POSITIVE',
         candidate: makeCand({
           id: `ling-mem-${i}`,
@@ -860,7 +860,7 @@ function buildOod150(seed = 9912345): OodCase[] {
 
     const t1 = [
       `Page 22`,
-      ` 1  Deposition of ${w} — March 6, 2024`,
+      ` 1  Deposition of ${w} - March 6, 2024`,
       ` 2  BY MS. HARPER:`,
       ` 3  Q. ${q1}`,
       ` 4  MR. KLINE: Objection, argumentative and assumes facts not in evidence.`,
@@ -869,7 +869,7 @@ function buildOod150(seed = 9912345): OodCase[] {
 
     const t2 = [
       `Page 41`,
-      ` 1  Deposition of ${w} — December 4, 2024`,
+      ` 1  Deposition of ${w} - December 4, 2024`,
       ` 2  BY MS. HARPER:`,
       ` 3  Q. ${q2}`,
       ` 4  MR. KLINE: Objection, form.`,

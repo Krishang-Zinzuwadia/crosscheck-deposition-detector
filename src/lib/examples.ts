@@ -21,9 +21,9 @@ export function exampleBlurb(example: SampleCase): string {
   return BLURBS[example.id] ?? example.description;
 }
 
-/** "State v. Webb" from "State v. Webb — Marcus Webb". */
+/** "State v. Webb" from "State v. Webb - Marcus Webb". */
 export function exampleCaseName(example: SampleCase): string {
-  return example.shortTitle || example.title.split(' — ')[0] || example.title;
+  return example.shortTitle || example.title.split(' - ')[0] || example.title;
 }
 
 export function findExampleByText(

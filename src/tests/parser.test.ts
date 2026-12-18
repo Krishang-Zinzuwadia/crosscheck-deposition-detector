@@ -6,7 +6,7 @@ import {
   parseTranscript,
 } from '@/engine/parser';
 
-describe('Stage 1 — Legal Transcript Parser', () => {
+describe('Stage 1 - Legal Transcript Parser', () => {
   it('parses standard Q:/A: format (Marcus Webb Deposition 1) with exact metadata and 6 turns', () => {
     const webb = getSampleCaseById('state-v-webb')!;
     const parsed = parseTranscript(webb.transcript1, 'Deposition 1');
@@ -47,7 +47,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
   it('parses Q. / A. period-delimited transcript format accurately', () => {
     const raw = [
-      'Deposition of Sarah Jenkins — 05/20/2024',
+      'Deposition of Sarah Jenkins - 05/20/2024',
       '',
       'Q. Did you review the quarterly audit report?',
       'A. Yes, I read every page on Monday.',
@@ -113,7 +113,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
   it('tracks multi-page spans across Page 14 and Page 15 with cross-page citations', () => {
     const raw = [
-      'Deposition of Dana Park — 2024-01-10',
+      'Deposition of Dana Park - 2024-01-10',
       'Page 14',
       '23  Q.  Can you explain why the invoice was modified after closing?',
       '24  THE WITNESS:  I believe the accounting team',
@@ -136,7 +136,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
   it('handles multi-line wrapped questions and answers with exact character offsets in rawText', () => {
     const raw = [
-      'Deposition of Liam O’Connor — April 5, 2024',
+      'Deposition of Liam O’Connor - April 5, 2024',
       '',
       'Q: When you entered the loading dock on Tuesday,',
       'did you notice any broken security seals?',
@@ -164,7 +164,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
   it('preserves Unicode smart quotes and curly apostrophes verbatim', () => {
     const raw = [
-      'Deposition of Nora Lind — June 1, 2024',
+      'Deposition of Nora Lind - June 1, 2024',
       'Q: Did you hear Mr. Hayes say \u201Cship it anyway\u201D?',
       'A: No, I didn\u2019t hear him say \u201Cship it anyway\u201D at all.',
     ].join('\n');
@@ -216,7 +216,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
   it('supports courtroom transcripts using counsel speaker labels without explicit Q:/A. prefixes', () => {
     const raw = [
-      'Deposition of Priya Nair — August 12, 2024',
+      'Deposition of Priya Nair - August 12, 2024',
       '',
       'BY MS. PATEL:',
       'MS. PATEL: Did you attend the July 3rd safety briefing?',
@@ -240,7 +240,7 @@ describe('Stage 1 — Legal Transcript Parser', () => {
 
   it('falls back gracefully to narrative paragraph mode when no Q/A labels exist', () => {
     const raw = [
-      'Testimony of Jordan Ellis — November 2, 2023',
+      'Testimony of Jordan Ellis - November 2, 2023',
       '',
       'On the evening of October 4th, I left the office promptly at 6:00 PM.',
       'I drove straight to my residence without making any stops.',

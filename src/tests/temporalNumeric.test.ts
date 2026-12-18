@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compareTemporalNumeric } from '@/engine/temporalNumeric';
 
-describe('Stage 3 — Temporal & Numeric Interval Tolerance Comparator', () => {
+describe('Stage 3 - Temporal & Numeric Interval Tolerance Comparator', () => {
   // --------------------------------------------------------------------------
   // CLOCK TIME TESTS
   // --------------------------------------------------------------------------

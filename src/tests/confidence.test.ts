@@ -235,7 +235,7 @@ function expectValidLedger(conf: ConfidenceBreakdownResult, finalType: Classific
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('Confidence ledger — starting point by type + visible adjustments, kept inside the type’s range', () => {
+describe('Confidence ledger - starting point by type + visible adjustments, kept inside the type’s range', () => {
   it('HARD RULE: the model cannot supply confidence, score, probability or certainty', () => {
     const valid = makeBaseCandidate();
     expect(LlmCandidateSchema.safeParse(valid).success).toBe(true);

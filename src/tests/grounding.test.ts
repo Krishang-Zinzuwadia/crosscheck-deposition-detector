@@ -11,7 +11,7 @@ const morales = getSampleCaseById('sterling-bank-morales')!;
 const moralesT1 = parseTranscript(morales.transcript1, 'Deposition 1');
 const moralesT2 = parseTranscript(morales.transcript2, 'Deposition 2');
 
-describe('Stage 3 — Exact Quote Grounding & Anti-Hallucination Guards', () => {
+describe('Stage 3 - Exact Quote Grounding & Anti-Hallucination Guards', () => {
   it('grounds an exact verbatim witness quote with score 1.00 and exact rawText slice', () => {
     const quote = "No. I'd never heard of him before this whole thing started.";
     const result = groundQuote(quote, webbT1, webbT2, 'T6');

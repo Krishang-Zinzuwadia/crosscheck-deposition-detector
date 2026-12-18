@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // ============================================================================
-// 1. TRANSCRIPT PARSING TYPES (Stage 1 — Deterministic)
+// 1. TRANSCRIPT PARSING TYPES (Stage 1 - Deterministic)
 // ============================================================================
 
 export type TranscriptRole =

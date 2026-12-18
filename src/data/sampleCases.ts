@@ -3,7 +3,7 @@ import type { SampleCase } from '../engine/types';
 export const SAMPLE_CASES: SampleCase[] = [
   {
     id: 'state-v-webb',
-    title: 'State v. Webb — Marcus Webb',
+    title: 'State v. Webb - Marcus Webb',
     shortTitle: 'State v. Webb',
     witnessName: 'Marcus Webb',
     caseNumber: 'Case No. 23-CR-04182',
@@ -16,7 +16,7 @@ export const SAMPLE_CASES: SampleCase[] = [
       '3 Suppressed false positives (pizza + groceries non-exclusive, a parking-lot wave is not speaking to anyone, Hargrove St area vs the warehouse itself)',
       'The model called the bedtime estimates DIRECT; the rules make them INFERENTIAL because both are estimates',
     ],
-    transcript1: `Deposition of Marcus Webb — March 14, 2023
+    transcript1: `Deposition of Marcus Webb - March 14, 2023
 
 Q: Where were you on the evening of November 3rd?
 A: I was at home all evening. I ordered pizza around 7pm and watched TV.
@@ -35,7 +35,7 @@ A: I did at the time, yes. I sold it in January.
 
 Q: Had you met Daniel Cho before November 3rd?
 A: No. I'd never heard of him before this whole thing started.`,
-    transcript2: `Deposition of Marcus Webb — September 9, 2023
+    transcript2: `Deposition of Marcus Webb - September 9, 2023
 
 Q: Walk me through the evening of November 3rd again.
 A: I was home. I think I went out briefly to get some groceries, maybe around 7:30, but came right back.
@@ -52,12 +52,12 @@ A: It was late. Midnight maybe. I had trouble sleeping.
 Q: Had you ever visited the Hargrove Street area?
 A: I mean, I've driven through that part of town. I didn't say I'd never been in that general area.
 
-Q: And Daniel Cho — did you know him?
+Q: And Daniel Cho, did you know him?
 A: I knew of him. We had mutual friends. I don't think I'd met him face to face.`,
   },
   {
     id: 'apex-v-vance',
-    title: 'Apex Corp. v. Vance — Julian Vance',
+    title: 'Apex Corp. v. Vance - Julian Vance',
     shortTitle: 'Apex Corp. v. Vance',
     witnessName: 'Julian Vance',
     caseNumber: 'Case No. 24-CV-01944',
@@ -70,7 +70,7 @@ A: I knew of him. We had mutual friends. I don't think I'd met him face to face.
       'Known disagreement: the model dismisses "left the office at 5:00 PM sharp" vs "badged into the server room at 7:15 PM" as compatible; a litigator would still raise the undisclosed return',
       'The model dismisses all four approximations itself; the tolerance check confirms each one',
     ],
-    transcript1: `Apex Corp. v. Vance — Deposition of Julian Vance — February 10, 2024
+    transcript1: `Apex Corp. v. Vance - Deposition of Julian Vance - February 10, 2024
 
 Q: What time did you arrive at Apex headquarters on June 14th?
 A: I arrived around 8:00 AM to prepare for the board briefing.
@@ -92,7 +92,7 @@ A: I left the office at 5:00 PM sharp and drove straight home.
 
 Q: Did you ever execute a non-disclosure agreement with Meridian Partners?
 A: No, never. I never signed any non-disclosure agreement with Meridian.`,
-    transcript2: `Apex Corp. v. Vance — Deposition of Julian Vance — October 18, 2024
+    transcript2: `Apex Corp. v. Vance - Deposition of Julian Vance - October 18, 2024
 
 Q: Let's confirm your arrival time at headquarters on June 14th.
 A: According to the lobby log, I got in at 8:05 AM.
@@ -117,7 +117,7 @@ A: I signed the mutual confidentiality agreement with Meridian on June 2nd.`,
   },
   {
     id: 'mercer-v-st-jude',
-    title: 'Mercer v. St. Jude Medical — Dr. Aris Thorne',
+    title: 'Mercer v. St. Jude Medical - Dr. Aris Thorne',
     shortTitle: 'Mercer v. St. Jude',
     witnessName: 'Dr. Aris Thorne',
     caseNumber: 'Case No. 24-ML-00719',
@@ -129,7 +129,7 @@ A: I signed the mutual confidentiality agreement with Meridian on June 2nd.`,
       '1 Inferential finding (learned of the reaction after Monday rounds vs ordered epinephrine Sunday evening: needs the fact that epinephrine treats an allergic reaction)',
       '2 Suppressed false positives (St. Jude approvals vs private-clinic adjustments, antibiotics vs 500mg amoxicillin)',
     ],
-    transcript1: `Mercer v. St. Jude Medical — Deposition of Dr. Aris Thorne — January 18, 2024
+    transcript1: `Mercer v. St. Jude Medical - Deposition of Dr. Aris Thorne - January 18, 2024
 
 Q: Doctor, where were you between 2:00 PM and 4:30 PM on October 12th during Ms. Mercer's procedure?
 A: I remained continuously inside Surgery Suite B from 2:00 PM to 4:30 PM without stepping out once.
@@ -145,7 +145,7 @@ A: As department chair, I never approved off-label dosing protocols at St. Jude.
 
 Q: What post-operative medication did you order before Ms. Mercer left recovery?
 A: I prescribed antibiotics post-op.`,
-    transcript2: `Mercer v. St. Jude Medical — Deposition of Dr. Aris Thorne — November 4, 2024
+    transcript2: `Mercer v. St. Jude Medical - Deposition of Dr. Aris Thorne - November 4, 2024
 
 Q: Nurse Alvarez logged that you signed a separate chart at the third-floor nurses' station at 3:15 PM on October 12th. Is that accurate?
 A: Yes, I stepped down to the 3rd-floor nurses' station at 3:15 PM to review an urgent lab panel.
@@ -164,7 +164,7 @@ A: I prescribed 500mg amoxicillin twice daily post-op.`,
   },
   {
     id: 'horizon-logistics-control',
-    title: 'In re Horizon Logistics — Elena Rostova',
+    title: 'In re Horizon Logistics - Elena Rostova',
     shortTitle: 'In re Horizon Logistics',
     witnessName: 'Elena Rostova',
     caseNumber: 'Case No. 23-BK-08810',
@@ -172,12 +172,12 @@ A: I prescribed 500mg amoxicillin twice daily post-op.`,
     description:
       'A truthful witness deposed 14 months apart. Small differences in times and amounts should all be dismissed, leaving no contradictions.',
     expectedHighlights: [
-      '0 Active contradictions — consistent control witness across 14 months',
+      '0 Active contradictions: consistent control witness across 14 months',
       'Suppresses harmless clock approximation (around 2:00 PM vs 2:10 PM)',
       'Suppresses ±15% currency & duration approximations (about $200 vs $215, roughly 45 min vs 40 min)',
       'Suppresses a repeated denial (bill of lading) and an unchanged "don\'t remember" (badge number)',
     ],
-    transcript1: `In re Horizon Logistics — Deposition of Elena Rostova — April 3, 2023
+    transcript1: `In re Horizon Logistics - Deposition of Elena Rostova - April 3, 2023
 
 Q: Ms. Rostova, what time did the refrigerated trailer arrive at Loading Bay 3 on January 9th?
 A: The trailer pulled into Bay 3 around 2:00 PM, right after the afternoon shift change.
@@ -193,7 +193,7 @@ A: No. Nobody ever asked me to change any figures on the bill of lading.
 
 Q: Do you recall the exact badge number of the third-party customs inspector?
 A: I don't recall the badge number off the top of my head, though I signed his clip-in log.`,
-    transcript2: `In re Horizon Logistics — Deposition of Elena Rostova — June 12, 2024
+    transcript2: `In re Horizon Logistics - Deposition of Elena Rostova - June 12, 2024
 
 Q: Looking back at January 9th, when did the refrigerated trailer reach Loading Bay 3?
 A: The gate log shows it arrived at 2:10 PM, shortly after shift change.
@@ -212,7 +212,7 @@ A: Honestly, over a year later I still don't remember his badge number, just tha
   },
   {
     id: 'sterling-bank-morales',
-    title: 'Sterling Bank v. Morales — Carlos Morales',
+    title: 'Sterling Bank v. Morales - Carlos Morales',
     shortTitle: 'Sterling Bank v. Morales',
     witnessName: 'Carlos Morales',
     caseNumber: 'Case No. 23-CV-05512',
@@ -225,7 +225,7 @@ A: Honestly, over a year later I still don't remember his badge number, just tha
       '3 Direct contradictions (Exhibit 7 wire authorization, Victor Alvarez contact, Chicago all day vs Miami that afternoon)',
       '2 Suppressed false positives (around 3:00 PM vs 3:08 PM, CFO title restated)',
     ],
-    transcript1: `Sterling Bank v. Morales — Deposition of Carlos Morales — May 12, 2023
+    transcript1: `Sterling Bank v. Morales - Deposition of Carlos Morales - May 12, 2023
 
 Page 14
  1  BY MS. PATEL:
@@ -253,7 +253,7 @@ Page 14
 23     Q.  What was your corporate title in April 2023?
 24     THE WITNESS:  I served as Chief Financial Officer of
 25  Morales Logistics LLC.`,
-    transcript2: `Sterling Bank v. Morales — Deposition of Carlos Morales — February 22, 2024
+    transcript2: `Sterling Bank v. Morales - Deposition of Carlos Morales - February 22, 2024
 
 Page 15
  1  BY MS. PATEL:
@@ -268,7 +268,7 @@ Page 15
 10     MR. CHEN:  Objection, asked and answered.
 11     THE WITNESS:  Yes, I signed the authorization form for the
 12  $120,000 wire to Caymus Holdings on April 4th.
-13     Q.  And what about Victor Alvarez — did you speak with him
+13     Q.  And what about Victor Alvarez, did you speak with him
 14  before April 4, 2023?
 15     MR. CHEN:  Objection, assumes facts not in evidence.
 16     THE WITNESS:  Yes, I exchanged several phone calls with

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzePolarity } from '@/engine/polarity';
 import { analyzeScopeAlignment } from '@/engine/scopeAlignment';
 
-describe('Stage 3 — Polarity Inversion & 5-Domain Antonym Analyzer', () => {
+describe('Stage 3 - Polarity Inversion & 5-Domain Antonym Analyzer', () => {
   it('detects explicit negation flip with high opposition score', () => {
     const res = analyzePolarity(
       'No, never. I never signed any non-disclosure agreement with Meridian.',
@@ -126,12 +126,12 @@ describe('Stage 3 — Polarity Inversion & 5-Domain Antonym Analyzer', () => {
   });
 });
 
-describe('Stage 3 — Entity & Question-Scope Alignment Analyzer', () => {
+describe('Stage 3 - Entity & Question-Scope Alignment Analyzer', () => {
   it('computes strong shared-entity and topic overlap when both exchanges anchor on the same named person', () => {
     const res = analyzeScopeAlignment(
       'Had you ever communicated with Victor Alvarez of Caymus Holdings prior to April 4, 2023?',
       'No, never. I had zero contact with Victor Alvarez before this lawsuit was filed.',
-      'And what about Victor Alvarez — did you speak with him before April 4, 2023?',
+      'And what about Victor Alvarez, did you speak with him before April 4, 2023?',
       'Yes, I exchanged several phone calls with Victor Alvarez in March 2023.',
       'Victor Alvarez',
     );
@@ -195,7 +195,7 @@ describe('Stage 3 — Entity & Question-Scope Alignment Analyzer', () => {
     const res = analyzeScopeAlignment(
       'Had you met Daniel Cho before November 3rd?',
       "No. I'd never heard of him before this whole thing started.",
-      'And Daniel Cho — did you know him?',
+      'And Daniel Cho, did you know him?',
       'I knew of him. We had mutual friends.',
       'Daniel Cho',
     );

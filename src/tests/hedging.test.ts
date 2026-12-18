@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeHedging } from '@/engine/hedging';
 
-describe('Stage 3 — Epistemic Hedging & Absolutist Commitment Analyzer', () => {
+describe('Stage 3 - Epistemic Hedging & Absolutist Commitment Analyzer', () => {
   it('returns baseline commitmentScore 0.75 with zero markers on neutral factual prose', () => {
     const res = analyzeHedging('I signed the mutual confidentiality agreement on June 2nd.');
 
